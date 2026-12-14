@@ -1,0 +1,9 @@
+{
+  "name": "phantom-vinyl",
+  "compatibility_date": "2026-01-01",
+  "main": "server/worker.mjs",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  }
+}
