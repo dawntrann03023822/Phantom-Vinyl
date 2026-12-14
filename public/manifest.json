@@ -1,0 +1,17 @@
+{
+  "name": "PHANTOM VINYL — Persona 5 Vinyl Deck",
+  "short_name": "PHANTOM VINYL",
+  "description": "Web nghe nhạc đĩa than 2D phong cách Persona 5 Royal kết nối YouTube Music",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#b80012",
+  "icons": [
+    {
+      "src": "/assets/mascot/plush/full.png",
+      "sizes": "320x440",
+      "type": "image/png"
+    }
+  ]
+}

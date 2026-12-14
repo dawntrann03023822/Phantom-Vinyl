@@ -1,0 +1,11 @@
+{
+  "name": "phantom-vinyl",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PHANTOM VINYL — 3D YouTube Music Vinyl Player inspired by Persona 5 Royal & Persona 3 Reload",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs"
+  }
+}

@@ -1,0 +1,640 @@
+/* PHANTOM VINYL — Persona 5 Royal (Primary) & Persona 3 Reload (Secondary)
+   Design rule: NO outlines. Shapes are filled; depth comes from soft shadow and layering. */
+
+.theme-p5 {
+  --bg-main: #08080a;
+  --bg-panel: #121217;
+  --accent: #e60012;
+  --accent-2: #ff2a3c;
+  --ink: #fafafa;
+  --ink-muted: #a1a1aa;
+  --cut-border: transparent;
+  --halftone: rgba(230, 0, 18, 0.10);
+  --stripe-1: rgba(230, 0, 18, 0.38);
+  --stripe-2: #0e0e13;
+  --glow: 0 0 70px rgba(230, 0, 18, 0.38);
+  --shadow-hard: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --shadow-white: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.theme-p3r {
+  --bg-main: #040d21;
+  --bg-panel: #0a1b3d;
+  --accent: #00d4ff;
+  --accent-2: #38bdf8;
+  --ink: #f0f9ff;
+  --ink-muted: #93c5fd;
+  --cut-border: transparent;
+  --halftone: rgba(0, 212, 255, 0.09);
+  --stripe-1: rgba(0, 212, 255, 0.38);
+  --stripe-2: #061636;
+  --glow: 0 0 70px rgba(0, 212, 255, 0.4);
+  --shadow-hard: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --shadow-white: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--bg-main);
+  color: var(--ink);
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.35s ease, color 0.3s ease;
+}
+
+.font-display-p5 {
+  font-family: 'Anton', 'Archivo Black', 'Be Vietnam Pro', sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.font-comic-p5 {
+  font-family: 'Bangers', 'Archivo Black', 'Be Vietnam Pro', sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Halftone & Diagonal Persona Backdrop (kept subtle) */
+.persona-bg {
+  background-color: var(--bg-main);
+  background-image:
+    radial-gradient(var(--halftone) 1.4px, transparent 1.4px),
+    linear-gradient(
+      126deg,
+      transparent 56%,
+      var(--stripe-2) 56.2%,
+      var(--stripe-2) 72%,
+      var(--stripe-1) 72.2%,
+      var(--stripe-1) 72.7%,
+      transparent 72.9%
+    );
+  background-size: 18px 18px, 100% 100%;
+  background-attachment: fixed;
+}
+
+/* Persona 5 jagged cut shapes (filled, never outlined) */
+.p5-cut {
+  clip-path: polygon(0 8%, 97% 0, 100% 90%, 3% 100%);
+}
+.p5-cut-btn {
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+}
+.p5-hard-shadow,
+.p5-hard-shadow-sm,
+.p5-hard-shadow-white {
+  box-shadow: var(--shadow-hard);
+}
+
+/* ---------- NO OUTLINES ---------- */
+[class*='border-2'],
+[class*='border-b-2'],
+[class*='border-[var(--accent)]'],
+[class*='border-[var(--cut-border)]'],
+[class*='border-white/2'],
+[class*='border-white/3'],
+[class*='border-white/4'],
+[class*='border-white/5'],
+[class*='border-white/6'] {
+  border-color: transparent !important;
+}
+
+/* Glass panels instead of outlined boxes */
+[class*='bg-[var(--bg-panel)]'] {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+header {
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55);
+}
+
+button {
+  transition: filter 0.2s ease, transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+button:hover {
+  filter: brightness(1.14);
+}
+
+input[type='text'],
+input[type='password'],
+select {
+  outline: none;
+}
+
+select,
+select option {
+  background-color: #141419 !important;
+  color: #fafafa !important;
+}
+
+/* ================================================================
+   3D SHARED-SPINE VINYL SHELF
+   Every sleeve is a leaf hinged on ONE vertical spine, stacked like pages:
+   leaves are stepped by a small pitch, tilted steeply, and the album in the
+   middle is pulled forward out of the stack.
+   ================================================================ */
+.shelf-stage {
+  --sleeve: 230px;
+  position: relative;
+  height: 450px;
+  width: 100%;
+  perspective: 1100px;
+  perspective-origin: 50% 36%;
+  transform-style: preserve-3d;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.shelf-stage.is-dragging {
+  cursor: grabbing;
+}
+
+@media (max-width: 640px) {
+  .shelf-stage {
+    --sleeve: 150px;
+    height: 330px;
+  }
+}
+
+.vinyl-leaf {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--sleeve);
+  height: var(--sleeve);
+  margin-left: calc(var(--sleeve) * -0.5);
+  margin-top: calc(var(--sleeve) * -0.5);
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.leaf-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-size: cover;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.55);
+}
+.leaf-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.leaf-title-fallback {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  font-family: 'Anton', 'Be Vietnam Pro', sans-serif;
+  font-size: 22px;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+/* shadow cast on the visible strip by the leaf in front of it */
+.leaf-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--shade-dir, to right), rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) calc(100% - var(--strip, 20%) - 2%), rgba(0, 0, 0, 0.72) calc(100% - var(--strip, 20%)), rgba(0, 0, 0, 0) 100%);
+}
+.vinyl-leaf.is-center .leaf-shade {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.18));
+}
+.vinyl-leaf.is-center .leaf-face {
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), var(--glow);
+}
+
+.leaf-disc {
+  display: none;
+  position: absolute;
+  top: 5%;
+  left: 5%;
+  width: 90%;
+  height: 90%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--accent) 0 17%, #0b0b0d 17.5% 19%, transparent 19.5%),
+    repeating-radial-gradient(circle, #0d0d10 0px, #0d0d10 2px, #23232a 3.4px, #0d0d10 4.8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  transform: translateZ(-3px) translateX(32%) rotate(0deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vinyl-leaf.is-center .leaf-disc {
+  display: block;
+}
+.vinyl-leaf.is-center:hover .leaf-disc {
+  transform: translateZ(-3px) translateX(52%) rotate(40deg);
+}
+
+/* vertical spine / hinge post every leaf is clamped to */
+.shelf-spine {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 18px;
+  height: calc(var(--sleeve) + 74px);
+  transform: translate3d(-50%, -50%, -102px);
+  border-radius: 8px;
+  background: linear-gradient(90deg, #050507 0%, #3b3b45 45%, #0b0b0e 100%);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+.shelf-spine::before,
+.shelf-spine::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 62px;
+  height: 16px;
+  margin-left: -31px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #4a4a55, #0b0b0e);
+}
+.shelf-spine::before {
+  top: -6px;
+}
+.shelf-spine::after {
+  bottom: -6px;
+}
+.shelf-spine i {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 7px;
+  margin-left: -11px;
+  background: var(--accent);
+  box-shadow: 0 0 16px var(--accent);
+}
+
+.shelf-base {
+  position: absolute;
+  left: 50%;
+  top: calc(46% + var(--sleeve) * 0.5 + 62px);
+  width: min(96%, 1180px);
+  height: 16px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2a2a33, #0a0a0d);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+.shelf-base::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -42px;
+  width: 52%;
+  height: 80px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 100%, var(--accent), transparent 68%);
+  opacity: 0.22;
+  filter: blur(14px);
+}
+
+/* shelf info plaque + controls (filled, no outlines) */
+.shelf-plaque {
+  position: relative;
+  padding: 10px 34px 12px;
+  background: linear-gradient(100deg, rgba(8, 8, 11, 0.92), rgba(24, 24, 30, 0.92));
+  clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);
+  box-shadow: inset 6px 0 0 var(--accent);
+}
+.shelf-arrow {
+  width: 46px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 8, 11, 0.85);
+  color: var(--ink);
+  font-weight: 900;
+  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+}
+.shelf-arrow:hover {
+  background: var(--accent);
+  color: #000;
+}
+
+/* Persona 5 Full-Cycle Background Wipe (GPU-accelerated smooth single pass) */
+@keyframes p5BgCycleWipe {
+  0% {
+    transform: translate3d(48vw, 0, 0);
+  }
+  46% {
+    transform: translate3d(-48vw, 0, 0);
+  }
+  100% {
+    transform: translate3d(-238vw, 0, 0);
+  }
+}
+
+.p5-wipe-track {
+  will-change: transform;
+}
+
+.p5-wipe-track.is-wiping {
+  animation: p5BgCycleWipe 1.05s cubic-bezier(0.37, 0, 0.23, 1) forwards;
+}
+
+/* Buttery-Smooth Rolling Vinyl Transition (single continuous arc right -> platter, GPU transform only) */
+@keyframes rollVinylToDeck {
+  0% {
+    transform: translate3d(44px, -12px, 0) scale(0.98) rotate(0deg);
+  }
+  34% {
+    transform: translate3d(172px, -16px, 0) scale(1.08) rotate(185deg);
+  }
+  68% {
+    transform: translate3d(72px, 6px, 0) scale(1.19) rotate(375deg);
+  }
+  100% {
+    transform: translate3d(-46px, 14px, 0) scale(1.26) rotate(540deg);
+  }
+}
+
+.rolling-disc-anim {
+  will-change: transform;
+  background:
+    conic-gradient(from 35deg, transparent 0deg 14deg, rgba(255, 255, 255, 0.25) 14.5deg 32deg, transparent 32.5deg 195deg, rgba(255, 255, 255, 0.18) 195.5deg 212deg, transparent 212.5deg),
+    repeating-radial-gradient(circle, #060608 0px, #060608 2.5px, #1e1e24 4px, #09090c 5.5px);
+  animation: rollVinylToDeck 1.05s cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+}
+
+/* Atlus / Persona Curved Kinetic Tracklist */
+.track-curve-item {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+.track-active-ribbon {
+  clip-path: polygon(0 10%, 96% 0, 100% 88%, 3% 100%);
+}
+
+/* Equalizer bars */
+@keyframes eqPulse {
+  0%, 100% { height: 22%; }
+  50% { height: 100%; }
+}
+.eq-bar {
+  animation: eqPulse 0.58s ease-in-out infinite;
+}
+
+/* Chibi Mascot Rhythmic Bob */
+@keyframes chibiBob {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+.chibi-bob {
+  animation: chibiBob 1.25s ease-in-out infinite;
+}
+.chibi-idle {
+  animation: chibiBob 3.2s ease-in-out infinite;
+}
+
+input[type='range'] {
+  accent-color: var(--accent);
+}
+
+/* Persona 5 Royal Header Balanced Skewed Pills */
+.p5-header-pill {
+  clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+  box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.75);
+}
+
+/* ================================================================
+   PLAYER STAGE: THEATER / FOCUS MODE (Centered Large Deck + Hover Right Drawer)
+   vs SPLIT MODE (Side-by-Side Pinned Tracklist)
+   ================================================================ */
+.player-stage-grid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  min-height: calc(100vh - 165px);
+}
+
+/* MODE 1: FOCUS / THEATER MODE (Default — Giant Centered Vinyl Deck!) */
+.player-stage-grid.mode-focus {
+  grid-template-columns: 1fr;
+}
+.player-stage-grid.mode-focus .p5-art-deck-stage {
+  max-width: 680px;
+}
+
+/* Right-Edge Hover-Reveal Drawer in Focus Mode */
+.player-stage-grid.mode-focus .player-tracklist-col {
+  position: fixed;
+  top: 96px;
+  right: 0;
+  bottom: 16px;
+  width: min(460px, 90vw);
+  z-index: 35;
+  transform: translateX(calc(100% - 42px));
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: stretch;
+}
+.player-stage-grid.mode-focus .player-tracklist-col:hover,
+.player-stage-grid.mode-focus .player-tracklist-col.is-open {
+  transform: translateX(0);
+}
+.player-stage-grid.mode-focus .tracklist-edge-tab {
+  width: 42px;
+  flex-shrink: 0;
+  align-self: center;
+  height: 170px;
+  background: #09090b;
+  color: #fafafa;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  clip-path: polygon(12% 0, 100% 6%, 100% 94%, 0 100%);
+  box-shadow: -4px 0 0 var(--accent), -10px 8px 28px rgba(0, 0, 0, 0.75);
+}
+.player-stage-grid.mode-focus .tracklist-edge-tab:hover {
+  background: var(--accent);
+  color: #09090b;
+}
+.player-stage-grid.mode-focus .tracklist-drawer-inner {
+  flex: 1;
+  background: rgba(9, 9, 11, 0.92);
+  backdrop-filter: blur(18px);
+  box-shadow: -14px 0 44px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+
+/* MODE 2: SPLIT / PINNED MODE (Side-by-Side Turntable + Tracklist on Desktop) */
+.player-stage-grid.mode-split {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 1024px) {
+  .player-stage-grid.mode-split {
+    grid-template-columns: 7fr 5fr;
+  }
+}
+.player-stage-grid.mode-split .p5-art-deck-stage {
+  max-width: 560px;
+}
+.player-stage-grid.mode-split .tracklist-edge-tab {
+  display: none;
+}
+.player-stage-grid.mode-split .tracklist-drawer-inner {
+  background: rgba(9, 9, 11, 0.55);
+  backdrop-filter: blur(10px);
+}
+
+/* ================================================================
+   MOBILE RESPONSIVE OVERRIDES (< 768px) — Bottom Sheet Tracklist & Full-Width Search
+   ================================================================ */
+@media (max-width: 767px) {
+  .player-deck-col {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .player-stage-grid.mode-focus .p5-art-deck-stage,
+  .player-stage-grid.mode-split .p5-art-deck-stage {
+    width: 100%;
+    max-width: calc(100vw - 24px);
+  }
+  .shelf-plaque {
+    padding: 8px 18px 10px;
+    max-width: calc(100vw - 122px) !important;
+  }
+  .shelf-arrow {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+  }
+
+  /* Full-width floating mobile search overlay when toggled */
+  #searchRoot.mobile-search-open {
+    display: block !important;
+    position: fixed;
+    top: 56px;
+    left: 10px;
+    right: 10px;
+    z-index: 50;
+    max-width: none !important;
+  }
+
+  /* Transform Tracklist Drawer into a Swipe-Up / Tap-Up Bottom Sheet above bottom dock */
+  .player-stage-grid.mode-focus .player-tracklist-col,
+  .player-stage-grid.mode-split .player-tracklist-col {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 54px;
+    width: 100%;
+    height: 70vh;
+    z-index: 38;
+    flex-direction: column;
+    transform: translateY(calc(100% - 42px));
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .player-stage-grid.mode-focus .player-tracklist-col:hover {
+    transform: translateY(calc(100% - 42px));
+  }
+  .player-stage-grid.mode-focus .player-tracklist-col.is-open,
+  .player-stage-grid.mode-split .player-tracklist-col.is-open {
+    transform: translateY(0);
+  }
+  .player-stage-grid.mode-focus .tracklist-edge-tab,
+  .player-stage-grid.mode-split .tracklist-edge-tab {
+    display: flex;
+    width: 100%;
+    height: 42px;
+    writing-mode: horizontal-tb;
+    clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%);
+    box-shadow: inset 0 3px 0 var(--accent), 0 -6px 24px rgba(0, 0, 0, 0.8);
+    background: #09090b;
+    color: #fafafa;
+    align-items: center;
+    justify-content: center;
+  }
+  .player-stage-grid.mode-focus .tracklist-drawer-inner,
+  .player-stage-grid.mode-split .tracklist-drawer-inner {
+    flex: 1;
+    background: rgba(9, 9, 11, 0.96);
+    overflow-y: auto;
+  }
+  .player-stage-grid {
+    min-height: auto;
+    padding-bottom: 54px;
+  }
+}
+
+/* ================================================================
+   2D PERSONA 5 ROYAL ILLUSTRATED ARTWORK TURNTABLE DECK
+   ================================================================ */
+.p5-art-deck-stage {
+  background: transparent;
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.85));
+  transition: max-width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Deck skin tint variants (preserves spinning album art cleanly) */
+.deck-art-phantom .deck-art-base {
+  filter: none;
+}
+.deck-art-sees .deck-art-base {
+  filter: hue-rotate(196deg) saturate(1.15) brightness(1.04);
+}
+.deck-art-velvet .deck-art-base {
+  filter: hue-rotate(28deg) saturate(0.88) brightness(0.96);
+}
+
+/* 2D Spinning Vinyl Record */
+@keyframes vinyl2dSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vinyl2dDropIn {
+  0% { transform: scale(1.22) translateY(-28px) rotate(-40deg); opacity: 0.4; }
+  65% { transform: scale(0.98) translateY(3px) rotate(12deg); opacity: 1; }
+  100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+}
+
+.vinyl-2d-disc {
+  animation: vinyl2dSpin 3.6s linear infinite;
+  animation-play-state: paused;
+}
+.vinyl-2d-disc.is-spinning {
+  animation-play-state: running;
+}
+.vinyl-2d-disc.vinyl-2d-drop {
+  animation: vinyl2dDropIn 0.55s cubic-bezier(0.22, 1, 0.36, 1), vinyl2dSpin 3.6s linear 0.55s infinite;
+}
+
+.vinyl-2d-black {
+  background: #050507;
+}
+.vinyl-2d-crimson {
+  background: radial-gradient(circle, #8a000d 0%, #c80018 55%, #2b0004 100%);
+}
+.vinyl-2d-cyan {
+  background: radial-gradient(circle, #0369a1 0%, #00b8e6 55%, #062133 100%);
+}
+.vinyl-2d-picture {
+  background: #050507;
+}
+.vinyl-2d-picture .vinyl-comic-overlay {
+  opacity: 0.48;
+}
+
+/* 1:1 SVG Tonearm Smooth Pivot */
+.tonearm-2d-svg-pivot {
+  transition: transform 0.72s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+

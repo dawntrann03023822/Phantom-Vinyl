@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PHANTOM VINYL" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/assets/mascot/plush/full.png" />
+    <title>PHANTOM VINYL — Persona 5 Royal Vinyl Deck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bangers&family=Be+Vietnam+Pro:ital,wght@0,500;0,700;0,900;1,900&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/persona.css" />
+  </head>
+  <body class="theme-p5 min-h-screen overflow-x-hidden selection:bg-red-600 selection:text-white">
+    <!-- FULL-VIEWPORT PERSONA 5 ROYAL CRIMSON & STARBURST BACKDROP -->
+    <div id="p5RoyalBackdrop" class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+      <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <defs>
+          <!-- Deep Persona 5 Crimson Radial Gradient -->
+          <radialGradient id="p5RedBg" cx="34%" cy="48%" r="72%">
+            <stop offset="0%" stop-color="#c80014" />
+            <stop offset="52%" stop-color="#8f000e" />
+            <stop offset="100%" stop-color="#480006" />
+          </radialGradient>
+
+          <!-- Comic Halftone Dot Pattern -->
+          <pattern id="p5Halftone" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="8" cy="8" r="2.6" fill="#09090b" opacity="0.28" />
+          </pattern>
+
+          <!-- Right-Side Iconic Persona 5 Concentric Starburst Pattern -->
+          <pattern id="p5RightStars" width="140" height="140" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+            <rect width="140" height="140" fill="#09090b" />
+            <polygon points="70,6 86,50 132,50 95,78 109,124 70,96 31,124 45,78 8,50 54,50" fill="none" stroke="#2c2c34" stroke-width="9" />
+            <polygon points="70,26 80,55 110,55 86,73 95,102 70,84 45,102 54,73 30,55 60,55" fill="none" stroke="#3f3f48" stroke-width="6" />
+            <polygon points="70,46 75,60 90,60 78,69 82,84 70,75 58,84 62,69 50,60 65,60" fill="#18181d" />
+          </pattern>
+        </defs>
+
+        <!-- 1. Rich Crimson Base -->
+        <rect width="1920" height="1080" fill="url(#p5RedBg)" />
+
+        <!-- 2. Dynamic Dark-Crimson Diagonal Speed Rays -->
+        <g fill="#520007" opacity="0.48">
+          <polygon points="0,0 420,0 180,1080 0,1080" />
+          <polygon points="620,0 840,0 510,1080 340,1080" />
+          <polygon points="1040,0 1280,0 910,1080 740,1080" />
+        </g>
+
+        <!-- 3. Comic Halftone Overlay on Crimson Area -->
+        <rect width="1500" height="1080" fill="url(#p5Halftone)" />
+
+        <!-- 4. Bold Stark-White Diagonal Slash Separating Crimson Left & Starburst Right -->
+        <polygon points="1685,0 1920,0 1920,1080 1165,1080" fill="#fafafa" />
+        <!-- Inner Pitch-Black + Concentric Starburst Wedge on the Right -->
+        <polygon points="1725,0 1920,0 1920,1080 1215,1080" fill="url(#p5RightStars)" />
+
+        <!-- 5. Top Jagged Comic White/Black Cutout Under Header -->
+        <polygon points="0,0 1920,0 1920,96 1580,102 1260,82 880,108 480,86 150,114 0,94" fill="#fafafa" />
+        <polygon points="0,0 1920,0 1920,84 1575,90 1255,70 875,94 475,74 148,100 0,82" fill="#09090b" />
+
+        <!-- 6. Accent Comic Star & Lightning Shards (left & bottom) -->
+        <polygon points="88,420 118,500 204,504 136,556 160,638 88,590 16,638 40,556 -28,504 58,500" fill="#09090b" stroke="#fafafa" stroke-width="7" opacity="0.72" />
+        <polygon points="0,840 165,780 95,885 240,860 0,1030" fill="#09090b" opacity="0.45" />
+      </svg>
+    </div>
+
+    <!-- Persistent Hidden YouTube IFrame Player -->
+    <div id="yt-hidden-host" class="fixed -left-[9999px] -top-[9999px] w-1 h-1 opacity-0 pointer-events-none">
+      <div id="yt-player-frame"></div>
+    </div>
+
+    <!-- BALANCED PERSONA 5 ROYAL TOP HEADER BAR (Responsive Desktop + Mobile) -->
+    <header class="sticky top-0 z-40 px-3 sm:px-4 lg:px-8 py-2.5">
+      <div class="max-w-[1480px] mx-auto flex items-center justify-between gap-2.5">
+        <!-- Left: Brand -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="btnLogoHome" class="p5-cut bg-[var(--accent)] text-white font-display-p5 px-3 py-1 text-lg sm:text-xl tracking-wider italic shadow-[3px_3px_0_#fafafa] hover:brightness-110 transition">
+            PHANTOM
+          </button>
+          <div>
+            <div class="font-display-p5 text-base sm:text-lg tracking-wider uppercase leading-none text-white">VINYL DECK</div>
+            <div class="text-[9px] sm:text-[10px] text-zinc-400 font-mono">YT MUSIC · PERSONA 2D DECK</div>
+          </div>
+        </div>
+
+        <!-- Center: Album-First Search (inline on Desktop, toggleable bar on Mobile) -->
+        <div class="hidden md:block relative flex-1 max-w-md min-w-[230px]" id="searchRoot"></div>
+
+        <!-- Desktop Action Pills -->
+        <div class="hidden md:flex items-center gap-2.5 flex-wrap">
+          <select id="selectDeckModel" class="p5-header-pill bg-zinc-950 text-white text-xs font-black uppercase tracking-wide px-3.5 py-2 cursor-pointer">
+            <option value="phantom">🎛️ Phantom Crimson Deck</option>
+            <option value="sees">🎛️ SEES Cyan Edition</option>
+            <option value="velvet">🎛️ Velvet Gold Edition</option>
+          </select>
+
+          <button id="btnNeedleSfx" title="Âm thanh hạ kim đĩa than khi đặt đĩa vào máy" class="p5-header-pill bg-zinc-950 text-white px-3.5 py-2 text-xs font-black uppercase tracking-wide hover:bg-[var(--accent)] hover:text-white transition">
+            🔊 Kim đĩa: BẬT
+          </button>
+
+          <button id="btnOpenCustomVinyl" class="p5-header-pill bg-white text-black px-3.5 py-2 text-xs font-black uppercase tracking-wide hover:bg-[var(--accent)] hover:text-white transition">
+            💿 Ép đĩa riêng
+          </button>
+
+          <button id="btnOpenSaveModal" class="p5-header-pill bg-[var(--accent)] text-white px-4 py-2 text-xs font-black uppercase tracking-wide hover:brightness-110 transition">
+            + Lưu YT Music
+          </button>
+
+          <button id="btnAccountLogin" title="Đăng nhập Gmail để tách riêng Kệ Đĩa & đồng bộ YouTube Music" class="p5-header-pill bg-zinc-900 text-white px-3.5 py-2 text-xs font-black tracking-wide hover:bg-white hover:text-black transition flex items-center gap-2 max-w-[190px]">
+            <span class="truncate">🔐 Đăng nhập Gmail</span>
+          </button>
+        </div>
+
+        <!-- Mobile Quick Icons (Search + Settings Menu) -->
+        <div class="flex md:hidden items-center gap-2">
+          <button id="btnMobileSearchToggle" aria-label="Tìm kiếm" class="p5-header-pill bg-zinc-950 text-white w-10 h-9 flex items-center justify-center text-base font-black">
+            ⌕
+          </button>
+          <button id="btnMobileMenuToggle" aria-label="Cài đặt" class="p5-header-pill bg-zinc-950 text-white w-10 h-9 flex items-center justify-center text-base font-black">
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Expandable Settings Menu -->
+      <div id="mobileSettingsDrawer" class="hidden md:hidden mt-2.5 bg-black/95 backdrop-blur-md p-3.5 space-y-3 shadow-2xl" style="box-shadow: inset 4px 0 0 var(--accent), 0 18px 40px rgba(0,0,0,0.85);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-mono text-zinc-400 uppercase">Mẫu máy đĩa:</span>
+          <select id="selectDeckModelMobile" class="bg-zinc-900 text-white text-xs font-black px-3 py-1.5 cursor-pointer">
+            <option value="phantom">🎛️ Phantom Crimson Deck</option>
+            <option value="sees">🎛️ SEES Cyan Edition</option>
+            <option value="velvet">🎛️ Velvet Gold Edition</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-mono text-zinc-400 uppercase">Âm thanh đặt đĩa:</span>
+          <button id="btnNeedleSfxMobile" class="bg-zinc-900 text-white px-3 py-1.5 text-xs font-black">
+            🔊 Kim đĩa: BẬT
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+          <span class="text-xs font-mono text-zinc-400 uppercase">Tài khoản Gmail:</span>
+          <button id="btnAccountLoginMobile" class="bg-[var(--accent)] text-white px-3 py-1.5 text-xs font-black truncate max-w-[195px]">
+            🔐 Đăng nhập Gmail
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN STAGE -->
+    <main class="max-w-[1480px] mx-auto px-3 sm:px-4 lg:px-8 pt-3 pb-24 md:pb-6 relative min-h-[calc(100vh-76px)]">
+      <!-- STAGE 1: HERO SHARED-SPINE VINYL SHELF VIEW -->
+      <section id="shelfViewSection" class="transition-all duration-500">
+        <!-- Floating Now-Playing Pill (visible only when music is playing in background while browsing Shelf) -->
+        <div id="bgPlayingBanner" class="hidden mb-4 flex flex-wrap items-center justify-between gap-3 bg-black/85 backdrop-blur-md px-5 py-3 shadow-2xl" style="clip-path: polygon(1% 0, 100% 0, 99% 100%, 0 100%); box-shadow: inset 6px 0 0 var(--accent);">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="inline-block w-3 h-3 rounded-full bg-[var(--accent)] animate-ping shrink-0"></span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-mono uppercase text-[var(--accent)] font-bold">ĐANG PHÁT NỀN TRÊN MÁY ĐĨA</div>
+              <div id="bgPlayingText" class="text-sm font-black truncate text-white">Track — Album</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnBgTogglePlay" class="px-3.5 py-1.5 bg-zinc-900 text-xs font-black hover:text-[var(--accent)]">❚❚ TẠM DỪNG</button>
+            <button id="btnReturnToDeck" class="p5-cut-btn bg-[var(--accent)] text-white font-black text-xs px-4 py-1.5 hover:brightness-110">
+              ↩ QUAY LẠI MÁY ĐĨA
+            </button>
+          </div>
+        </div>
+
+        <div id="radialShelfRoot"></div>
+      </section>
+
+      <!-- STAGE 2: PLAYER VIEW (THEATER / FOCUS MODE + OPTIONAL SPLIT PINNED TRACKLIST) -->
+      <section id="playerViewSection" class="hidden space-y-3 relative">
+        <!-- Player Top Utility Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Collapsed Closed-Album Shelf Widget -->
+          <button id="btnReopenShelf" class="group flex items-center gap-3 bg-black/85 backdrop-blur-md px-4 py-2 transition shadow-xl" style="clip-path: polygon(2% 0, 100% 0, 98% 100%, 0 100%);">
+            <div class="relative w-9 h-9 shrink-0">
+              <div class="absolute inset-0 bg-zinc-800 translate-x-1 -translate-y-1 rotate-6 shadow-md"></div>
+              <div id="collapsedThumb" class="relative w-9 h-9 bg-[var(--accent)] flex items-center justify-center font-black text-[10px] text-white overflow-hidden shadow-md">
+                LP
+              </div>
+            </div>
+            <div class="text-left">
+              <div class="text-xs font-black uppercase tracking-wider text-white group-hover:text-[var(--accent)] transition">
+                📚 MỞ KỆ ĐĨA VINYL (<span id="collapsedAlbumCount">6</span>)
+              </div>
+              <div class="text-[11px] text-zinc-400 font-mono">Nhạc vẫn chạy nền khi đổi đĩa</div>
+            </div>
+          </button>
+
+          <!-- Right Utility Controls: Disc Style + Theater/Split Tracklist Toggle -->
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="flex items-center gap-1.5 bg-black/80 backdrop-blur-md px-3 py-1.5" style="clip-path: polygon(3% 0, 100% 0, 97% 100%, 0 100%);">
+              <span class="text-[11px] font-mono text-zinc-400 uppercase mr-1">Mặt đĩa:</span>
+              <button id="btnDiscClassic" class="px-2.5 py-1 text-xs font-black transition">● Cổ Điển</button>
+              <button id="btnDiscPicture" class="px-2.5 py-1 text-xs font-black transition">◈ Tràn Bìa</button>
+            </div>
+
+            <button id="btnToggleSaveAlbum" class="bg-black/80 backdrop-blur-md px-3.5 py-2 text-xs font-black text-white hover:text-[var(--accent)] transition" style="clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);">
+              ♡ Lưu Kệ
+            </button>
+
+            <!-- YouTube-Style Theater Mode vs Pinned Split Tracklist Toggle (Desktop only) -->
+            <button id="btnToggleTracklistMode" title="Phóng to máy đĩa giữa màn hình (hover phải để mở list) hoặc ghim song song" class="hidden lg:inline-block p5-cut-btn bg-white text-black font-black text-xs px-4 py-2 hover:bg-[var(--accent)] hover:text-white transition shadow-lg">
+              ◫ GHIM LIST NHẠC
+            </button>
+          </div>
+        </div>
+
+        <!-- PLAYER STAGE CONTAINER (switches smoothly between .mode-focus and .mode-split) -->
+        <div id="playerStageGrid" class="player-stage-grid mode-focus relative">
+          <!-- TURNTABLE HERO COLUMN -->
+          <div class="player-deck-col flex flex-col items-center justify-center relative">
+            <!-- Floating Persona Track Title Banner over top-left of deck -->
+            <div class="w-full flex items-center justify-between gap-3 mb-1 px-2 max-w-[760px]">
+              <div class="p5-cut bg-black px-4 py-1.5 shadow-[4px_4px_0_#fafafa] inline-block max-w-[78%]">
+                <div id="nowPlayingTitle" class="font-display-p5 text-xl sm:text-3xl italic tracking-wide truncate text-white leading-tight">
+                  Wake Up, Get Up, Get Out There
+                </div>
+                <div id="nowPlayingSub" class="text-[11px] text-zinc-300 font-mono truncate">
+                  Lyn · Persona 5 Royal OST
+                </div>
+              </div>
+              <span id="deckSpecsLabel" class="hidden sm:inline-block bg-black/80 px-2.5 py-1 text-[10px] font-mono text-zinc-300 uppercase tracking-widest">
+                33⅓ RPM · HI-FI
+              </span>
+            </div>
+
+            <!-- 2D Persona Turntable Mount (scales larger in Focus/Theater mode!) -->
+            <div id="turntable2dMount" class="turntable-mount-wrap w-full flex items-center justify-center transition-all duration-500"></div>
+
+            <!-- Persona 5 Jagged Playback Scrubber & Controls -->
+            <div class="w-full max-w-[740px] mt-3 bg-black/80 backdrop-blur-md px-5 py-3 shadow-2xl space-y-2.5" style="clip-path: polygon(1% 0, 100% 0, 99% 100%, 0 100%);">
+              <div class="flex items-center gap-3">
+                <span id="timeCurrent" class="font-mono text-xs font-bold text-white bg-zinc-900 px-2 py-0.5 w-12 text-center">0:00</span>
+                <input id="seekSlider" type="range" min="0" max="100" value="0" class="flex-1 accent-[var(--accent)] cursor-pointer h-2" />
+                <span id="timeTotal" class="font-mono text-xs font-bold text-white bg-zinc-900 px-2 py-0.5 w-12 text-center">0:00</span>
+              </div>
+
+              <div class="flex items-center justify-center gap-3">
+                <button id="btnPrevTrack" class="px-4 py-2 bg-zinc-900 text-white hover:bg-white hover:text-black text-xs font-black transition p5-cut-btn">⏮</button>
+                <button id="btnPlayPause" class="p5-cut-btn px-8 py-2 bg-[var(--accent)] text-white font-display-p5 text-base tracking-wider hover:brightness-110 transition shadow-[3px_3px_0_#fafafa]">
+                  ❚❚ PAUSE
+                </button>
+                <button id="btnNextTrack" class="px-4 py-2 bg-zinc-900 text-white hover:bg-white hover:text-black text-xs font-black transition p5-cut-btn">⏭</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TRACKLIST COLUMN / DESKTOP HOVER-RIGHT DRAWER / MOBILE SWIPE-UP BOTTOM SHEET -->
+          <div id="tracklistHoverZone" class="player-tracklist-col">
+            <!-- Handle Tab (vertical right-edge tab on Desktop, horizontal bottom-sheet handle on Mobile!) -->
+            <button id="btnPeekTracklist" class="tracklist-edge-tab" title="Mở danh sách bài hát">
+              <span class="hidden md:inline font-display-p5 tracking-widest text-sm uppercase">♫ TRACKLIST</span>
+              <span class="inline md:hidden font-display-p5 tracking-wider text-sm uppercase italic">▲ TRACKLIST · CHỌN BÀI</span>
+            </button>
+
+            <div class="tracklist-drawer-inner p-4 sm:p-5 flex flex-col justify-between h-full">
+              <div id="curvedTracklistRoot" class="flex-1 flex flex-col justify-between"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PERSONA 5 FULL-CYCLE DIAGONAL BACKGROUND WIPE LAYER (Black Starburst -> Red -> Black Starburst) -->
+    <div id="p5BgWipeLayer" class="hidden fixed inset-0 z-30 pointer-events-none overflow-hidden">
+      <div id="p5BgWipeTrack" class="p5-wipe-track h-full flex" style="width: 340vw;">
+        <svg viewBox="0 0 3400 1080" preserveAspectRatio="none" class="w-full h-full">
+          <defs>
+            <pattern id="p5WipeStars" width="140" height="140" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+              <rect width="140" height="140" fill="#09090b" />
+              <polygon points="70,6 86,50 132,50 95,78 109,124 70,96 31,124 45,78 8,50 54,50" fill="none" stroke="#2c2c34" stroke-width="9" />
+              <polygon points="70,26 80,55 110,55 86,73 95,102 70,84 45,102 54,73 30,55 60,55" fill="none" stroke="#3f3f48" stroke-width="6" />
+            </pattern>
+          </defs>
+          <!-- Sweeping Black Starburst Wave (starts at right edge, sweeps across entire screen, then reveals red & returns right!) -->
+          <polygon points="960,0 2420,0 2020,1080 560,1080" fill="#fafafa" />
+          <polygon points="1010,0 2370,0 1970,1080 610,1080" fill="url(#p5WipeStars)" />
+          <!-- Trailing Crimson Red Wave -->
+          <polygon points="2420,0 3380,0 2980,1080 2020,1080" fill="#a80010" opacity="0.92" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- CRISP ROLLING VINYL DISC TRANSITION LAYER (No blur, no dim, rolls right & scales cleanly to fit platter!) -->
+    <div id="discTransitionLayer" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
+      <div id="flyingDiscVisual" class="rolling-disc-anim relative w-[228px] h-[228px] rounded-full flex items-center justify-center shadow-[0_18px_40px_rgba(0,0,0,0.85)]">
+        <div id="flyingDiscArt" class="w-[86px] h-[86px] rounded-full overflow-hidden flex items-center justify-center bg-zinc-900 shadow-[0_0_0_4px_#050507,0_0_0_8px_#dc1428,0_0_0_11px_#050507]"></div>
+        <div class="absolute w-3.5 h-3.5 rounded-full bg-gradient-to-br from-white to-zinc-500 shadow-[0_0_0_2.5px_#050507]"></div>
+      </div>
+    </div>
+
+    <!-- KASUMI-INSPIRED CHIBI MASCOT -->
+    <aside id="mascotRoot" class="fixed bottom-16 md:bottom-3 right-2.5 md:right-3 z-40"></aside>
+
+    <!-- MOBILE BOTTOM NAVIGATION DOCK (4 Thumb-Friendly Tabs, hidden on Desktop) -->
+    <nav id="mobileBottomNav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-black/95 backdrop-blur-md grid grid-cols-4 text-center px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(0,0,0,0.85)]" style="box-shadow: inset 0 2px 0 var(--accent), 0 -8px 28px rgba(0,0,0,0.85);">
+      <button id="navMobileShelf" class="flex flex-col items-center justify-center py-1 text-[10px] font-black uppercase tracking-wider text-[var(--accent)]">
+        <span class="text-base leading-none mb-0.5">📚</span>
+        <span>Kệ Đĩa</span>
+      </button>
+      <button id="navMobileSearch" class="flex flex-col items-center justify-center py-1 text-[10px] font-black uppercase tracking-wider text-zinc-300 hover:text-white">
+        <span class="text-base leading-none mb-0.5">⌕</span>
+        <span>Tìm Kiếm</span>
+      </button>
+      <button id="navMobileCustom" class="flex flex-col items-center justify-center py-1 text-[10px] font-black uppercase tracking-wider text-zinc-300 hover:text-white">
+        <span class="text-base leading-none mb-0.5">💿</span>
+        <span>Ép Đĩa</span>
+      </button>
+      <button id="navMobileSave" class="flex flex-col items-center justify-center py-1 text-[10px] font-black uppercase tracking-wider text-zinc-300 hover:text-white">
+        <span class="text-base leading-none mb-0.5">★</span>
+        <span>Lưu YT</span>
+      </button>
+    </nav>
+
+    <!-- MODALS ROOT (Custom Vinyl Press + Save to YouTube Music) -->
+    <div id="modalsRoot"></div>
+
+    <!-- App Entry -->
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
