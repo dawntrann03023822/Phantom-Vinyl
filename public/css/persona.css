@@ -472,7 +472,61 @@ input[type='range'] {
   overflow: hidden;
 }
 
-/* MODE 2: SPLIT / PINNED MODE (Side-by-Side Turntable + Tracklist on Desktop) */
+/* Left-Edge Hover-Reveal Lyrics Drawer in Focus Mode */
+.player-stage-grid.mode-focus .player-lyrics-col {
+  position: fixed;
+  top: 96px;
+  left: 0;
+  bottom: 16px;
+  width: min(440px, 90vw);
+  z-index: 35;
+  transform: translateX(calc(-100% + 42px));
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  align-items: stretch;
+}
+.player-stage-grid.mode-focus .player-lyrics-col:hover,
+.player-stage-grid.mode-focus .player-lyrics-col.is-open {
+  transform: translateX(0);
+}
+.player-stage-grid.mode-focus .lyrics-edge-tab {
+  width: 42px;
+  flex-shrink: 0;
+  align-self: center;
+  height: 155px;
+  background: #09090b;
+  color: #fafafa;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  clip-path: polygon(0 6%, 88% 0, 100% 100%, 0 94%);
+  box-shadow: 4px 0 0 var(--accent), 10px 8px 28px rgba(0, 0, 0, 0.75);
+}
+.player-stage-grid.mode-focus .lyrics-edge-tab:hover {
+  background: var(--accent);
+  color: #09090b;
+}
+.player-stage-grid.mode-focus .lyrics-drawer-inner {
+  flex: 1;
+  background: rgba(9, 9, 11, 0.92);
+  backdrop-filter: blur(18px);
+  box-shadow: 14px 0 44px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+/* In Focus mode on desktop, right drawer only shows Tracklist (since Left drawer has Lyrics!) */
+@media (min-width: 768px) {
+  .player-stage-grid.mode-focus #pinnedSideTabs {
+    display: none;
+  }
+}
+
+/* MODE 2: SPLIT / PINNED MODE (Side-by-Side Turntable + Tracklist/Lyrics Tabs on Desktop) */
+.player-stage-grid.mode-split .player-lyrics-col {
+  display: none;
+}
 .player-stage-grid.mode-split {
   grid-template-columns: 1fr;
 }
@@ -514,6 +568,12 @@ input[type='range'] {
     width: 38px;
     height: 38px;
     flex-shrink: 0;
+  }
+
+  /* Hide left desktop hover-lyrics on mobile (mobile uses the Tracklist & Lyrics tabs in the bottom sheet!) */
+  .player-stage-grid.mode-focus .player-lyrics-col,
+  .player-stage-grid.mode-split .player-lyrics-col {
+    display: none !important;
   }
 
   /* Full-width floating mobile search overlay when toggled */

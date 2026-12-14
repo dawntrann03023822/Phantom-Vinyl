@@ -221,6 +221,16 @@
 
         <!-- PLAYER STAGE CONTAINER (switches smoothly between .mode-focus and .mode-split) -->
         <div id="playerStageGrid" class="player-stage-grid mode-focus relative">
+          <!-- LEFT-EDGE HOVER-REVEAL LYRICS DRAWER (visible in Focus/Theater mode on Desktop) -->
+          <div id="lyricsHoverZone" class="player-lyrics-col">
+            <div class="lyrics-drawer-inner p-4 sm:p-5 flex flex-col justify-between h-full">
+              <div id="hoverLyricsRoot" class="flex-1 flex flex-col justify-between h-full"></div>
+            </div>
+            <button id="btnPeekLyrics" class="lyrics-edge-tab" title="Di chuột qua trái hoặc bấm để xem lời bài hát">
+              <span class="font-display-p5 tracking-widest text-sm uppercase">🎤 LYRICS</span>
+            </button>
+          </div>
+
           <!-- TURNTABLE HERO COLUMN -->
           <div class="player-deck-col flex flex-col items-center justify-center relative">
             <!-- Floating Persona Track Title Banner over top-left of deck -->
@@ -264,11 +274,22 @@
             <!-- Handle Tab (vertical right-edge tab on Desktop, horizontal bottom-sheet handle on Mobile!) -->
             <button id="btnPeekTracklist" class="tracklist-edge-tab" title="Mở danh sách bài hát">
               <span class="hidden md:inline font-display-p5 tracking-widest text-sm uppercase">♫ TRACKLIST</span>
-              <span class="inline md:hidden font-display-p5 tracking-wider text-sm uppercase italic">▲ TRACKLIST · CHỌN BÀI</span>
+              <span class="inline md:hidden font-display-p5 tracking-wider text-sm uppercase italic">▲ TRACKLIST &amp; LYRICS</span>
             </button>
 
             <div class="tracklist-drawer-inner p-4 sm:p-5 flex flex-col justify-between h-full">
+              <!-- Tracklist / Lyrics Switcher Tabs (visible when Pinned on Desktop OR on Mobile Bottom Sheet) -->
+              <div id="pinnedSideTabs" class="grid grid-cols-2 gap-2 mb-3 shrink-0">
+                <button id="tabSideTracklist" class="py-1.5 text-xs font-black uppercase p5-cut-btn transition bg-[var(--accent)] text-white">
+                  ♫ Tracklist
+                </button>
+                <button id="tabSideLyrics" class="py-1.5 text-xs font-black uppercase p5-cut-btn transition bg-black/70 text-zinc-300 hover:text-white">
+                  🎤 Lyrics
+                </button>
+              </div>
+
               <div id="curvedTracklistRoot" class="flex-1 flex flex-col justify-between"></div>
+              <div id="pinnedLyricsRoot" class="hidden flex-1 flex flex-col justify-between"></div>
             </div>
           </div>
         </div>

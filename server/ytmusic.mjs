@@ -387,6 +387,64 @@ export async function getRelatedTracks(videoId) {
   return sliced;
 }
 
+/**
+ * Fetch song lyrics from YouTube Music Innertube (/next -> Lyrics tab browseId -> /browse).
+ */
+export async function getLyrics(videoId) {
+  if (!videoId) return { ok: false, lyrics: '', source: '' };
+  const cacheKey = `lyrics:${videoId}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+
+  const nextData = await innertubePost('next', { videoId, isAudioOnly: true });
+  const tabs = findAllRenderers(nextData, 'tabRenderer');
+  const lyricsTab = tabs.find((t) => {
+    const bid = t?.endpoint?.browseEndpoint?.browseId || '';
+    const title = (t?.title || '').toLowerCase();
+    return bid.startsWith('MPLYt_') || title.includes('lyrics') || title.includes('lời');
+  });
+
+  const browseId = lyricsTab?.endpoint?.browseEndpoint?.browseId;
+  if (!browseId) {
+    const emptyRes = { ok: true, lyrics: '', source: '', timed: [] };
+    setCached(cacheKey, emptyRes);
+    return emptyRes;
+  }
+
+  const browseData = await innertubePost('browse', { browseId });
+
+  // 1. Check for synced/timed lyrics (musicTimedLyricsRenderer)
+  const timedRenderers = findAllRenderers(browseData, 'musicTimedLyricsRenderer');
+  if (timedRenderers.length > 0 && Array.isArray(timedRenderers[0].timedLyricsData)) {
+    const timed = timedRenderers[0].timedLyricsData
+      .map((line) => ({
+        text: line.lyricLine || '',
+        startMs: Number(line.cueRange?.startTimeMilliseconds || 0),
+        endMs: Number(line.cueRange?.endTimeMilliseconds || 0),
+      }))
+      .filter((l) => l.text.trim().length > 0);
+    const source = extractRunsText(timedRenderers[0].sourceMessage?.runs);
+    const res = {
+      ok: true,
+      lyrics: timed.map((l) => l.text).join('\n'),
+      source,
+      timed,
+    };
+    setCached(cacheKey, res);
+    return res;
+  }
+
+  // 2. Standard plain lyrics (musicDescriptionShelfRenderer)
+  const shelves = findAllRenderers(browseData, 'musicDescriptionShelfRenderer');
+  const shelf = shelves[0];
+  const lyrics = extractRunsText(shelf?.description?.runs);
+  const source = extractRunsText(shelf?.footer?.runs);
+
+  const res = { ok: true, lyrics, source, timed: [] };
+  setCached(cacheKey, res);
+  return res;
+}
+
 const SEED_ALBUMS_SPEC = [
   { browseId: 'MPREb_cROWAKjuuAR', gradient: 'linear-gradient(135deg, #e60012 0%, #111114 60%, #ff2a3c 100%)', vinyl: 'classic-black' },
   { browseId: 'MPREb_mXptORiImqG', gradient: 'linear-gradient(135deg, #00d4ff 0%, #061433 65%, #38bdf8 100%)', vinyl: 'classic-black' },

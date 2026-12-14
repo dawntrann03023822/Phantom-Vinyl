@@ -29,7 +29,8 @@ export const themeState = {
   deckModel: savedTheme.deckModel || 'phantom', // 'phantom' | 'sees' | 'velvet'
   discStyle: savedTheme.discStyle || 'classic', // 'classic' | 'picture'
   needleSfxEnabled: savedTheme.needleSfxEnabled ?? true,
-  tracklistPinned: savedTheme.tracklistPinned ?? false, // false = Theater/Focus centered large vinyl + hover right drawer
+  tracklistPinned: savedTheme.tracklistPinned ?? false, // false = Theater/Focus centered large vinyl + hover drawers
+  pinnedTab: savedTheme.pinnedTab || 'tracklist', // 'tracklist' | 'lyrics' (used when pinned or on mobile)
 };
 
 // 2. Auth Session State (Per-Gmail User Isolation)
@@ -111,6 +112,12 @@ export function toggleNeedleSfx() {
 
 export function toggleTracklistPinned() {
   themeState.tracklistPinned = !themeState.tracklistPinned;
+  saveJson(THEME_STORAGE_KEY, themeState);
+  emit('theme');
+}
+
+export function setPinnedTab(tab) {
+  themeState.pinnedTab = tab === 'lyrics' ? 'lyrics' : 'tracklist';
   saveJson(THEME_STORAGE_KEY, themeState);
   emit('theme');
 }

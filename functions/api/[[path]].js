@@ -1,7 +1,7 @@
 // Cloudflare Pages Function: catch-all router for /api/*
 // Reuses the exact same fetch-based YouTube Music & OAuth logic as the local Node server!
 
-import { searchAlbumFirst, getAlbumDetails, getRelatedTracks, getSeedAlbums } from '../../server/ytmusic.mjs';
+import { searchAlbumFirst, getAlbumDetails, getRelatedTracks, getSeedAlbums, getLyrics } from '../../server/ytmusic.mjs';
 import {
   getAuthStatus,
   buildAuthUrl,
@@ -90,6 +90,16 @@ export async function onRequest(context) {
       return jsonResponse({ tracks });
     } catch (err) {
       return jsonResponse({ tracks: [], error: err.message });
+    }
+  }
+
+  if (pathname.startsWith('/api/lyrics/') && request.method === 'GET') {
+    const videoId = decodeURIComponent(pathname.slice('/api/lyrics/'.length));
+    try {
+      const data = await getLyrics(videoId);
+      return jsonResponse(data);
+    } catch (err) {
+      return jsonResponse({ ok: false, lyrics: '', timed: [], error: err.message });
     }
   }
 

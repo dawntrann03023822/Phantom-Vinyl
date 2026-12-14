@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { searchAlbumFirst, getAlbumDetails, getRelatedTracks, getSeedAlbums } from './ytmusic.mjs';
+import { searchAlbumFirst, getAlbumDetails, getRelatedTracks, getSeedAlbums, getLyrics } from './ytmusic.mjs';
 import {
   getAuthStatus,
   buildAuthUrl,
@@ -144,6 +144,16 @@ async function handleApi(req, res, urlObj) {
       return sendJson(res, 200, { tracks });
     } catch (err) {
       return sendJson(res, 200, { tracks: [], error: err.message });
+    }
+  }
+
+  if (pathname.startsWith('/api/lyrics/') && req.method === 'GET') {
+    const videoId = decodeURIComponent(pathname.slice('/api/lyrics/'.length));
+    try {
+      const data = await getLyrics(videoId);
+      return sendJson(res, 200, data);
+    } catch (err) {
+      return sendJson(res, 200, { ok: false, lyrics: '', timed: [], error: err.message });
     }
   }
 

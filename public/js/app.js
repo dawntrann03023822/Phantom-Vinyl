@@ -8,6 +8,7 @@ import {
   setDiscStyle,
   toggleNeedleSfx,
   toggleTracklistPinned,
+  setPinnedTab,
   togglePlayPause,
   nextTrack,
   prevTrack,
@@ -26,6 +27,7 @@ import { initYouTubeAudio, syncAudioWithState, seekAudio } from './ytAudio.js';
 import { renderTurntable2D } from './turntable2d.js';
 import { renderRadialShelf } from './radialShelf.js';
 import { renderCurvedTracklist } from './curvedTracklist.js';
+import { renderLyricsInto } from './lyricsPanel.js';
 import { initSearchBar } from './searchBar.js';
 import { renderKasumiMascot, setMascotSearching, setMascotMessage } from './kasumiMascot.js';
 import { openCustomVinylModal, openSaveYouTubeModal } from './modals.js';
@@ -42,6 +44,12 @@ const el = {
   playerView: document.getElementById('playerViewSection'),
   radialShelfRoot: document.getElementById('radialShelfRoot'),
   curvedTracklistRoot: document.getElementById('curvedTracklistRoot'),
+  hoverLyricsRoot: document.getElementById('hoverLyricsRoot'),
+  pinnedLyricsRoot: document.getElementById('pinnedLyricsRoot'),
+  lyricsHoverZone: document.getElementById('lyricsHoverZone'),
+  btnPeekLyrics: document.getElementById('btnPeekLyrics'),
+  tabSideTracklist: document.getElementById('tabSideTracklist'),
+  tabSideLyrics: document.getElementById('tabSideLyrics'),
   turntableMount: document.getElementById('turntable2dMount'),
   searchRoot: document.getElementById('searchRoot'),
   mascotRoot: document.getElementById('mascotRoot'),
@@ -107,6 +115,21 @@ function renderThemeChrome() {
   el.playerStageGrid.classList.toggle('mode-focus', !pinned);
   el.btnToggleTracklistMode.textContent = pinned ? '⛶ PHÓNG TO MÁY ĐĨA' : '◫ GHIM LIST NHẠC';
 
+  // Pinned / Mobile Side Tab (Tracklist vs Lyrics)
+  const useLyricsTab = (pinned || window.innerWidth < 768) && themeState.pinnedTab === 'lyrics';
+  el.curvedTracklistRoot?.classList.toggle('hidden', useLyricsTab);
+  el.pinnedLyricsRoot?.classList.toggle('hidden', !useLyricsTab);
+  if (el.tabSideTracklist) {
+    el.tabSideTracklist.className = !useLyricsTab
+      ? 'py-1.5 text-xs font-black uppercase p5-cut-btn transition bg-[var(--accent)] text-white'
+      : 'py-1.5 text-xs font-black uppercase p5-cut-btn transition bg-black/70 text-zinc-300 hover:text-white';
+  }
+  if (el.tabSideLyrics) {
+    el.tabSideLyrics.className = useLyricsTab
+      ? 'py-1.5 text-xs font-black uppercase p5-cut-btn transition bg-[var(--accent)] text-white'
+      : 'py-1.5 text-xs font-black uppercase p5-cut-btn transition bg-black/70 text-zinc-300 hover:text-white';
+  }
+
   renderAccountButton();
 }
 
@@ -147,6 +170,7 @@ function renderViews() {
   } else {
     renderTurntable2D(el.turntableMount);
     renderCurvedTracklist(el.curvedTracklistRoot);
+    renderLyricsInto([el.hoverLyricsRoot, el.pinnedLyricsRoot]);
     renderPlayerChrome();
   }
 }
@@ -196,6 +220,11 @@ el.btnToggleTracklistMode.onclick = () => {
 el.btnPeekTracklist.onclick = () => {
   el.tracklistHoverZone.classList.toggle('is-open');
 };
+el.btnPeekLyrics?.addEventListener('click', () => {
+  el.lyricsHoverZone?.classList.toggle('is-open');
+});
+el.tabSideTracklist?.addEventListener('click', () => setPinnedTab('tracklist'));
+el.tabSideLyrics?.addEventListener('click', () => setPinnedTab('lyrics'));
 
 // Mobile Header & Bottom Dock Bindings
 function toggleMobileSearch() {
@@ -344,6 +373,9 @@ document.addEventListener('keydown', (e) => {
 subscribe((scope) => {
   if (scope === 'time') {
     renderTimeBar();
+    if (playerState.viewMode === 'player') {
+      renderLyricsInto([el.hoverLyricsRoot, el.pinnedLyricsRoot]);
+    }
     return;
   }
   // During the 500ms initial roll-out transition, skip heavy DOM rebuilds & YouTube iframe load so GPU animation stays 60fps!
