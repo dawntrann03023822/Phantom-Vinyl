@@ -9,6 +9,7 @@ import {
   buildAuthUrl,
   exchangeCodeForToken,
   getUserProfile,
+  getConnectedChannel,
   saveAlbumToYouTubeMusic,
   listUserPlaylists,
   importPlaylistAsAlbum,
@@ -255,8 +256,11 @@ async function handleApi(req, res, urlObj) {
     const auth = req.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     try {
-      const playlists = await listUserPlaylists(token);
-      return sendJson(res, 200, { ok: true, playlists });
+      const [playlists, channel] = await Promise.all([
+        listUserPlaylists(token),
+        getConnectedChannel(token),
+      ]);
+      return sendJson(res, 200, { ok: true, playlists, channel });
     } catch (err) {
       return sendJson(res, 400, { ok: false, error: err.message });
     }

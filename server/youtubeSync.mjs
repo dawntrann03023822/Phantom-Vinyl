@@ -217,6 +217,26 @@ function parseIsoDuration(iso = '') {
   return `${min}:${String(sec).padStart(2, '0')}`;
 }
 
+export async function getConnectedChannel(accessToken) {
+  if (!accessToken) return null;
+  try {
+    const res = await fetch(`${YT_DATA_API}/channels?part=snippet&mine=true`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const ch = data.items?.[0];
+    if (!ch) return { id: '', title: '(Chưa tạo kênh YouTube)' };
+    return {
+      id: ch.id || '',
+      title: ch.snippet?.title || 'YouTube Channel',
+    };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * List all playlists/albums owned by the authenticated user on YouTube / YouTube Music.
  */

@@ -192,6 +192,7 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
   let activeTab = 'import'; // 'export' | 'import' (default to showing import or export cleanly)
   if (targetAlbum && playerState.viewMode === 'player') activeTab = 'export';
   let loadedPlaylists = [];
+  let connectedChannel = null;
   let exportTargetMode = 'new'; // 'new' | 'existing'
   let selectedPlaylistId = '';
   let manualPlaylistInput = '';
@@ -210,6 +211,7 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
       const data = await res.json();
       if (data.ok && Array.isArray(data.playlists)) {
         loadedPlaylists = data.playlists;
+        connectedChannel = data.channel || null;
         if (!selectedPlaylistId && loadedPlaylists.length > 0) {
           selectedPlaylistId = loadedPlaylists[0].playlistId;
         }
@@ -489,7 +491,8 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
           return;
         }
         await fetchUserPlaylistsQuiet();
-        renderModal(`<span class="text-green-400">✓ Đã tải ${loadedPlaylists.length} playlist/album của bạn.</span>`);
+        const chNote = connectedChannel?.title ? ` · Kênh: ${escapeHtml(connectedChannel.title)}` : '';
+        renderModal(`<span class="text-green-400">✓ Đã tải ${loadedPlaylists.length} playlist/album${chNote}.</span>`);
       });
 
       modalsRoot.querySelector('#ytExistingPlaylistSelect')?.addEventListener('change', (e) => {
@@ -597,7 +600,9 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
           const data = await res.json();
           if (data.ok) {
             loadedPlaylists = data.playlists || [];
-            renderModal(`<span class="text-green-400">✓ Tìm thấy ${loadedPlaylists.length} playlist/album trên tài khoản của bạn!</span>`);
+            connectedChannel = data.channel || null;
+            const chNote = connectedChannel?.title ? ` (Kênh: ${escapeHtml(connectedChannel.title)})` : '';
+            renderModal(`<span class="text-green-400">✓ Tìm thấy ${loadedPlaylists.length} playlist/album${chNote}!</span>`);
           } else {
             feedback.innerHTML = `<span class="text-red-400">⚠ ${escapeHtml(data.error || 'Token không hợp lệ hoặc đã hết hạn.')}</span>`;
           }

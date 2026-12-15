@@ -7,6 +7,7 @@ import {
   buildAuthUrl,
   exchangeCodeForToken,
   getUserProfile,
+  getConnectedChannel,
   saveAlbumToYouTubeMusic,
   listUserPlaylists,
   importPlaylistAsAlbum,
@@ -199,8 +200,11 @@ export async function onRequest(context) {
     const auth = request.headers.get('authorization') || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
     try {
-      const playlists = await listUserPlaylists(token);
-      return jsonResponse({ ok: true, playlists });
+      const [playlists, channel] = await Promise.all([
+        listUserPlaylists(token),
+        getConnectedChannel(token),
+      ]);
+      return jsonResponse({ ok: true, playlists, channel });
     } catch (err) {
       return jsonResponse({ ok: false, error: err.message }, 400);
     }
