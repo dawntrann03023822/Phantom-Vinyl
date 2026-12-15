@@ -79,6 +79,20 @@ export async function exchangeCodeForToken(code, env = null, fallbackOrigin = 'h
   return data;
 }
 
+function extractPlaylistId(raw = '') {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  try {
+    if (s.includes('list=')) {
+      const u = new URL(s.startsWith('http') ? s : `https://music.youtube.com/playlist?${s}`);
+      return u.searchParams.get('list') || s;
+    }
+  } catch {
+    // ignore URL parse error
+  }
+  return s;
+}
+
 /**
  * Create a new playlist OR append tracks to an existing playlist on YouTube / YouTube Music.
  */
@@ -105,7 +119,7 @@ export async function saveAlbumToYouTubeMusic({
     throw new Error('Không có bài hát hợp lệ nào được chọn để lưu lên YouTube Music.');
   }
 
-  let playlistId = String(existingPlaylistId || '').trim();
+  let playlistId = extractPlaylistId(existingPlaylistId);
   const isExisting = Boolean(playlistId);
   const existingVideoIds = new Set();
 

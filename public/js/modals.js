@@ -194,6 +194,7 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
   let loadedPlaylists = [];
   let exportTargetMode = 'new'; // 'new' | 'existing'
   let selectedPlaylistId = '';
+  let manualPlaylistInput = '';
   const allTracks = targetAlbum?.tracks || [];
   const selectedTrackIds = new Set(allTracks.map((t) => t.videoId).filter(Boolean));
   let savedToken = localStorage.getItem(YT_TOKEN_STORAGE) || '';
@@ -329,11 +330,22 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                                 </select>
                               `
                               : `
-                                <div class="bg-black/60 px-3 py-2 text-[11px] text-amber-400">
-                                  ${savedToken ? 'Chưa có danh sách — bấm "🔄 Tải lại danh sách" để lấy các playlist cũ của bạn.' : 'Hãy đăng nhập Gmail hoặc dán Access Token ở trên để tải các album có sẵn.'}
+                                <div class="bg-black/60 px-3 py-2 text-[11px] text-amber-400 leading-relaxed">
+                                  ${
+                                    savedToken
+                                      ? 'YouTube trả về <b>0 playlist</b> cho kênh hiện tại (thường do Gmail của bạn có <b>Brand Account / 2 kênh YouTube</b> và lúc đăng nhập đã chọn nhầm kênh phụ). Bạn hãy bấm <b>Đăng xuất / Đổi Gmail</b> rồi chọn đúng kênh YouTube Music có playlist, <b>hoặc dán trực tiếp link playlist vào ô dưới</b>:'
+                                      : 'Hãy đăng nhập Gmail hoặc dán Access Token ở trên để tải các album có sẵn.'
+                                  }
                                 </div>
                               `
                           }
+                          <input
+                            id="ytManualPlaylistInput"
+                            type="text"
+                            value="${escapeHtml(manualPlaylistInput)}"
+                            placeholder="Hoặc dán link / ID playlist YT Music (vd: ...?list=PLxxxx)"
+                            class="w-full bg-black/80 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none"
+                          />
                         </div>
                       `
                   }
@@ -484,6 +496,10 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
         selectedPlaylistId = e.target.value;
       });
 
+      modalsRoot.querySelector('#ytManualPlaylistInput')?.addEventListener('input', (e) => {
+        manualPlaylistInput = e.target.value;
+      });
+
       modalsRoot.querySelectorAll('[data-export-track]').forEach((cb) => {
         cb.addEventListener('change', (e) => {
           const vid = e.target.getAttribute('data-export-track');
@@ -522,8 +538,9 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
           feedback.innerHTML = '<span class="text-amber-400">⚠ Hãy tích chọn ít nhất 1 bài hát để lưu nhé!</span>';
           return;
         }
-        if (exportTargetMode === 'existing' && !selectedPlaylistId) {
-          feedback.innerHTML = '<span class="text-amber-400">⚠ Vui lòng chọn 1 album/playlist có sẵn để thêm bài vào.</span>';
+        const targetPl = manualPlaylistInput.trim() || selectedPlaylistId;
+        if (exportTargetMode === 'existing' && !targetPl) {
+          feedback.innerHTML = '<span class="text-amber-400">⚠ Vui lòng chọn 1 album/playlist có sẵn hoặc dán link playlist vào ô trống.</span>';
           return;
         }
 
@@ -539,7 +556,7 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
               accessToken: token,
               title,
               privacyStatus: 'private',
-              playlistId: exportTargetMode === 'existing' ? selectedPlaylistId : '',
+              playlistId: exportTargetMode === 'existing' ? targetPl : '',
               videoIds: pickedIds,
             }),
           });
