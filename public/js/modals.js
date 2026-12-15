@@ -223,6 +223,21 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
     }
   }
 
+  function p5RansomBwTitle(text) {
+    const rots = [-4, 3, -2, 4, -3, 2, -5, 3];
+    let idx = 0;
+    return [...text]
+      .map((ch) => {
+        if (ch === ' ') return '<span class="p5-rc-sp"></span>';
+        const isW = idx % 3 === 1;
+        const rot = rots[idx % rots.length];
+        const dy = idx % 2 === 0 ? -1 : 1;
+        idx++;
+        return `<span class="p5-rc ${isW ? 'p5-rc-w' : 'p5-rc-b'}" style="transform: rotate(${rot}deg) translateY(${dy}px);">${escapeHtml(ch)}</span>`;
+      })
+      .join('');
+  }
+
   function renderModal(feedbackHtml = '') {
     modalsRoot.innerHTML = `
       <div class="fixed inset-0 z-50 p5-yt-modal-backdrop flex items-center justify-center p-2.5 sm:p-5">
@@ -231,25 +246,23 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
           <button
             id="closeSaveModal"
             title="Đóng"
-            class="p5-close-star-btn absolute -top-0.5 right-1 z-30 flex flex-col items-center focus:outline-none cursor-pointer"
+            class="p5-close-star-btn absolute -top-1 right-0 z-30 flex flex-col items-center focus:outline-none cursor-pointer"
           >
-            <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[3px_4px_0_#000]">
-              <polygon points="40,3 50,26 75,24 56,41 66,66 42,53 20,69 26,44 5,29 30,27" fill="#09090b" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" />
-              <line x1="30" y1="30" x2="50" y2="50" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
-              <line x1="50" y1="30" x2="30" y2="50" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+            <svg viewBox="0 0 84 84" class="w-14 h-14 sm:w-16 sm:h-16 drop-shadow-[4px_4px_0_#000]">
+              <polygon points="42,3 53,27 79,25 59,43 70,69 44,55 21,72 28,46 5,30 31,28" fill="#09090b" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" />
+              <line x1="31" y1="31" x2="53" y2="53" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
+              <line x1="53" y1="31" x2="31" y2="53" stroke="#ffffff" stroke-width="6" stroke-linecap="round" />
             </svg>
-            <span class="-mt-2.5 bg-[#09090b] text-white font-display-p5 text-[10px] tracking-widest px-1.5 py-0.5 border border-white/80 rotate-[-6deg]">CLOSE</span>
+            <span class="-mt-4 ml-5 bg-[#09090b] text-white font-display-p5 text-[11px] tracking-widest px-1.5 py-0.5 border-2 border-white rotate-[-10deg] shadow-[2px_2px_0_#000]">CLOSE</span>
           </button>
 
           <div class="p5-yt-modal-stage p-2 sm:p-4 pt-4 sm:pt-5">
-            <!-- Floating Persona 5 Jagged Red/Black Header Banner -->
-            <div class="pr-12 mb-3">
-              <div class="p5-yt-header-shards flex items-center gap-2">
+            <!-- Floating Persona 5 B&W Ransom-Note Header Banner -->
+            <div class="pr-14 mb-3.5">
+              <div class="p5-yt-header-shards flex items-center gap-1.5 overflow-hidden">
                 <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0 drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
-                <h2 class="p5-title-text text-lg sm:text-2xl truncate">
-                  ĐỒNG BỘ YOUTUBE MUSIC (2 CHIỀU)
-                </h2>
-                <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 hidden sm:block drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="none" stroke="#ffffff" stroke-width="2" /></svg>
+                <div class="p5-ransom-line overflow-hidden">${p5RansomBwTitle('ĐỒNG BỘ YOUTUBE MUSIC (2 CHIỀU)')}</div>
+                <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 hidden sm:block drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
               </div>
             </div>
 
@@ -445,7 +458,7 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                     <div id="ytSyncFeedbackWrap" class="${feedbackHtml ? '' : 'hidden'} p5-hazard-ribbon">
                       <div id="ytSyncFeedback" class="p5-hazard-ribbon-inner text-xs font-black text-center">${feedbackHtml}</div>
                     </div>
-                    <div id="ytImportList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                    <div id="ytImportList" class="p5-modal-scroll space-y-2 max-h-64 overflow-y-auto pr-1">
                       ${
                         loadedPlaylists.length === 0
                           ? '<div class="p5-white-strip px-3 py-2.5 text-xs font-bold text-black">Bấm nút đỏ ở trên để tải toàn bộ album/playlist bạn đã lưu trên YouTube Music.</div>'
@@ -459,7 +472,7 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                                       </div>
                                       <div class="min-w-0">
                                         <div class="text-xs font-black text-black truncate">${escapeHtml(pl.title)}</div>
-                                        <div class="text-[11px] text-zinc-600 font-mono font-bold">${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)}</div>
+                                        <div class="text-[11px] text-zinc-600 font-bold">${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)}</div>
                                       </div>
                                     </div>
                                     <button data-import-pl="${i}" class="shrink-0 p5-cut-btn bg-[#09090b] text-white font-black text-[11px] px-3 py-1.5 hover:bg-[#e60012] transition shadow-[2px_2px_0_#000]">
