@@ -569,7 +569,11 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
               toggleSaveAlbum(targetAlbum.id);
             }
             const skipNote = data.skippedCount > 0 ? ` (bỏ qua ${data.skippedCount} bài đã có sẵn)` : '';
-            feedback.innerHTML = `<span class="text-green-400 font-bold">✓ Đã thêm ${data.addedCount}/${data.totalCount} bài${skipNote}!</span> <a href="${escapeHtml(data.ytMusicUrl)}" target="_blank" class="underline text-[var(--accent)] ml-1">Mở trên YouTube Music ↗</a>`;
+            const failNote =
+              data.failedCount > 0
+                ? ` <span class="text-amber-400">(${data.failedCount} bài lỗi: ${escapeHtml(data.failedItems?.[0]?.error || 'YouTube từ chối')})</span>`
+                : '';
+            feedback.innerHTML = `<span class="text-green-400 font-bold">✓ Đã thêm ${data.addedCount}/${data.totalCount} bài${skipNote}!</span>${failNote} <a href="${escapeHtml(data.ytMusicUrl)}" target="_blank" class="underline text-[var(--accent)] ml-1">Mở trên YouTube Music ↗</a>`;
             onDone?.(
               exportTargetMode === 'existing'
                 ? `Đã thêm ${data.addedCount} bài vào playlist trên YouTube Music!`

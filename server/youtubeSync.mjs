@@ -170,30 +170,54 @@ export async function saveAlbumToYouTubeMusic({
 
   let addedCount = 0;
   let skippedCount = 0;
+  const failedItems = [];
 
-  // 2. Insert tracks sequentially to preserve vinyl tracklist order
-  for (const videoId of cleanIds) {
+  // 2. Insert tracks sequentially with a small gap + retry on 409/5xx to avoid YouTube concurrent-write drops
+  for (let i = 0; i < cleanIds.length; i++) {
+    const videoId = cleanIds[i];
     if (isExisting && existingVideoIds.has(videoId)) {
       skippedCount++;
       continue;
     }
-    const itemRes = await fetch(`${YT_DATA_API}/playlistItems?part=snippet`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        snippet: {
-          playlistId,
-          resourceId: {
-            kind: 'youtube#video',
-            videoId,
-          },
+
+    let ok = false;
+    let lastErr = '';
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (i > 0 || attempt > 0) {
+        await new Promise((r) => setTimeout(r, attempt > 0 ? 550 : 250));
+      }
+      const itemRes = await fetch(`${YT_DATA_API}/playlistItems?part=snippet`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
         },
-      }),
-    });
-    if (itemRes.ok) addedCount++;
+        body: JSON.stringify({
+          snippet: {
+            playlistId,
+            resourceId: {
+              kind: 'youtube#video',
+              videoId,
+            },
+          },
+        }),
+      });
+      if (itemRes.ok) {
+        ok = true;
+        break;
+      }
+      try {
+        const errData = await itemRes.json();
+        lastErr = errData?.error?.message || `HTTP ${itemRes.status}`;
+      } catch {
+        lastErr = `HTTP ${itemRes.status}`;
+      }
+      // Only retry on 409 conflict or 5xx transient errors
+      if (itemRes.status !== 409 && itemRes.status < 500) break;
+    }
+
+    if (ok) addedCount++;
+    else failedItems.push({ videoId, error: lastErr });
   }
 
   return {
@@ -202,6 +226,8 @@ export async function saveAlbumToYouTubeMusic({
     isExisting,
     addedCount,
     skippedCount,
+    failedCount: failedItems.length,
+    failedItems,
     totalCount: cleanIds.length,
     ytMusicUrl: `https://music.youtube.com/playlist?list=${playlistId}`,
   };
