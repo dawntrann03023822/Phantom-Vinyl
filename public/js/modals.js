@@ -241,23 +241,24 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
             <span class="-mt-2.5 bg-[#09090b] text-white font-display-p5 text-[10px] tracking-widest px-1.5 py-0.5 border border-white/80 rotate-[-6deg]">CLOSE</span>
           </button>
 
-          <div class="p5-yt-modal-stage p-4 sm:p-6 pt-5 sm:pt-6">
-            <!-- Clean Single-Line Persona 5 Jagged Title Banner (matching reference UI) -->
-            <div class="pr-12 mb-4">
-              <div class="p5-title-banner">
-                <span class="text-[#e60012] text-base sm:text-lg drop-shadow-[1px_1px_0_#fff]">★</span>
-                <h2 class="p5-title-text text-base sm:text-xl">
-                  ĐỒNG BỘ YOUTUBE MUSIC <span class="p5-title-pill text-sm sm:text-base">(2 CHIỀU)</span>
+          <div class="p5-yt-modal-stage p-2 sm:p-4 pt-4 sm:pt-5">
+            <!-- Floating Persona 5 Jagged Red/Black Header Banner -->
+            <div class="pr-12 mb-3">
+              <div class="p5-yt-header-shards flex items-center gap-2">
+                <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0 drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
+                <h2 class="p5-title-text text-lg sm:text-2xl truncate">
+                  ĐỒNG BỘ YOUTUBE MUSIC (2 CHIỀU)
                 </h2>
+                <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 hidden sm:block drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="none" stroke="#ffffff" stroke-width="2" /></svg>
               </div>
             </div>
 
             <!-- Main Skewed Tabs -->
-            <div class="grid grid-cols-2 gap-2.5 mb-3.5 -rotate-1">
-              <button id="tabYtExport" class="py-2 px-2 text-[11px] sm:text-xs font-black uppercase p5-cut-btn transition shadow-[4px_4px_0_#000] ${activeTab === 'export' ? 'p5-halftone-red text-white' : 'bg-[#09090b] text-zinc-300 hover:text-white'}">
+            <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+              <button id="tabYtExport" class="py-2 px-2 text-[11px] sm:text-xs font-black uppercase p5-cut-btn border-b-2 border-white transition shadow-[4px_4px_0_#000] ${activeTab === 'export' ? 'p5-halftone-red text-white' : 'bg-[#09090b] text-zinc-200 hover:text-white'}">
                 ▲ LƯU ALBUM LÊN YT MUSIC
               </button>
-              <button id="tabYtImport" class="py-2 px-2 text-[11px] sm:text-xs font-black uppercase p5-cut-btn transition shadow-[4px_4px_0_#000] ${activeTab === 'import' ? 'p5-halftone-red text-white' : 'bg-[#09090b] text-zinc-300 hover:text-white'}">
+              <button id="tabYtImport" class="py-2 px-2 text-[11px] sm:text-xs font-black uppercase p5-cut-btn border-b-2 border-white transition shadow-[4px_4px_0_#000] ${activeTab === 'import' ? 'p5-halftone-red text-white' : 'bg-[#09090b] text-zinc-200 hover:text-white'}">
                 ▼ LẤY ALBUM TỪ YT MUSIC
               </button>
             </div>
@@ -270,8 +271,8 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                     <div class="flex items-center justify-between gap-2">
                       <div class="flex items-center gap-2.5 min-w-0">
                         <div class="relative shrink-0">
-                          ${authState.user.picture ? `<img src="${escapeHtml(authState.user.picture)}" class="w-9 h-9 rounded-full border-2 border-white" />` : '<span class="text-lg">👤</span>'}
-                          <span class="absolute -top-1.5 -left-1.5 text-[11px] text-[#e60012] drop-shadow-[1px_1px_0_#fff]">★</span>
+                          ${authState.user.picture ? `<img src="${escapeHtml(authState.user.picture)}" class="w-9 h-9 rounded-full border-2 border-white shadow-[0_0_0_2px_#000]" />` : '<span class="text-lg">👤</span>'}
+                          <span class="absolute -top-2 -left-2 text-xs text-white drop-shadow-[1px_1px_0_#e60012]">★</span>
                         </div>
                         <div class="min-w-0">
                           <div class="font-black text-white text-sm truncate">${escapeHtml(authState.user.name || 'YouTube Music User')}</div>
@@ -298,7 +299,7 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                   `
               }
 
-              <details class="p5-halftone-dark text-[11px] text-zinc-300 leading-relaxed px-2.5 py-1.5" ${!statusInfo.oauthConfigured && !savedToken ? 'open' : ''}>
+              <details class="p5-diag-stripes text-[11px] text-zinc-300 leading-relaxed px-2.5 py-1.5" ${!statusInfo.oauthConfigured && !savedToken ? 'open' : ''}>
                 <summary class="cursor-pointer font-bold">⚙️ Cấu hình Google OAuth (.env) hoặc dán Token thủ công</summary>
                 <div class="mt-2 space-y-2">
                   <div class="text-zinc-300">
@@ -387,27 +388,36 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                           ${selectedTrackIds.size === allTracks.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
                         </button>
                       </div>
-                      <div class="max-h-40 overflow-y-auto space-y-1.5 pr-1 py-1">
-                        ${allTracks
-                          .map((t, idx) => {
-                            const checked = selectedTrackIds.has(t.videoId);
-                            return `
-                              <label class="p5-track-row-white flex items-center gap-2.5 px-3 py-1.5 cursor-pointer text-xs">
-                                <input type="checkbox" data-export-track="${escapeHtml(t.videoId)}" ${checked ? 'checked' : ''} class="sr-only" />
-                                <span class="shrink-0 w-5 h-5 flex items-center justify-center">
-                                  ${
-                                    checked
-                                      ? `<svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow-[1px_1px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#e60012" stroke="#09090b" stroke-width="1.6" /></svg>`
-                                      : `<span class="w-4 h-4 rounded-[3px] border-2 border-[#09090b] bg-white inline-block"></span>`
-                                  }
-                                </span>
-                                <span class="font-mono text-[11px] font-black text-zinc-500 w-5">${idx + 1}.</span>
-                                <span class="truncate flex-1 font-black text-black">${escapeHtml(t.title)}</span>
-                                <span class="text-[11px] font-bold text-zinc-600 truncate max-w-[110px]">${escapeHtml(t.artist || '')}</span>
-                              </label>
-                            `;
-                          })
-                          .join('')}
+                      <div class="flex items-start gap-2">
+                        <div class="p5-modal-scroll flex-1 max-h-40 overflow-y-auto space-y-1.5 py-1 pr-1">
+                          ${allTracks
+                            .map((t, idx) => {
+                              const checked = selectedTrackIds.has(t.videoId);
+                              return `
+                                <label class="p5-track-row-white flex items-center gap-2.5 px-3 py-1.5 cursor-pointer text-xs">
+                                  <input type="checkbox" data-export-track="${escapeHtml(t.videoId)}" ${checked ? 'checked' : ''} class="sr-only" />
+                                  <span class="shrink-0 w-5 h-5 flex items-center justify-center">
+                                    ${
+                                      checked
+                                        ? `<svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow-[1px_1px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#e60012" stroke="#09090b" stroke-width="1.6" /></svg>`
+                                        : `<span class="w-4 h-4 rounded-[3px] border-2 border-[#09090b] bg-white inline-block"></span>`
+                                    }
+                                  </span>
+                                  <span class="font-mono text-[11px] font-black text-zinc-500 w-5">${idx + 1}.</span>
+                                  <span class="truncate flex-1 font-black text-black">${escapeHtml(t.title)}</span>
+                                  <span class="text-[11px] font-bold text-zinc-600 truncate max-w-[110px]">${escapeHtml(t.artist || '')}</span>
+                                </label>
+                              `;
+                            })
+                            .join('')}
+                        </div>
+                        <!-- Persona Star-Topped Jagged Tracklist Accent -->
+                        <svg viewBox="0 0 28 140" class="w-6 h-36 shrink-0 pointer-events-none hidden sm:block drop-shadow-[2px_2px_0_#000]">
+                          <polygon points="14,2 17,10 25,11 19,16 21,24 14,19 7,24 9,16 3,11 11,10" fill="#09090b" stroke="#ffffff" stroke-width="2" />
+                          <polyline points="14,24 17,52 11,88 14,116" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                          <polyline points="14,24 17,52 11,88 14,116" fill="none" stroke="#09090b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                          <polygon points="14,116 17,123 24,124 18,129 20,136 14,132 8,136 10,129 4,124 11,123" fill="#09090b" stroke="#ffffff" stroke-width="2" />
+                        </svg>
                       </div>
                     </div>
 
