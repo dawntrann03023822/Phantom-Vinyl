@@ -6,6 +6,7 @@ let playerReady = false;
 let loadedVideoId = '';
 let apiPromise = null;
 let pollTimer = null;
+let isScratchingAudio = false;
 
 function loadYouTubeIframeAPI() {
   if (apiPromise) return apiPromise;
@@ -67,7 +68,7 @@ export async function initYouTubeAudio() {
 
   if (!pollTimer) {
     pollTimer = setInterval(() => {
-      if (!playerReady || !ytPlayer || !playerState.activeAlbum) return;
+      if (!playerReady || !ytPlayer || !playerState.activeAlbum || isScratchingAudio) return;
       try {
         const cur = ytPlayer.getCurrentTime?.() || 0;
         const dur = ytPlayer.getDuration?.() || 0;
@@ -164,6 +165,7 @@ export function seekAudio(seconds, allowSeekAhead = true) {
 }
 
 export function setScratchPause(paused) {
+  isScratchingAudio = Boolean(paused);
   if (!playerReady || !ytPlayer) return;
   try {
     if (paused) {

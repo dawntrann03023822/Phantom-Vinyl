@@ -6,6 +6,7 @@ import {
   setVolume,
   toggleMute,
   setPlaybackRate,
+  updatePlaybackProgress,
 } from './store.js';
 import { seekAudio, setScratchPause, syncAudioWithState } from './ytAudio.js';
 import { playNeedleDropSfx, playScratchTickSfx } from './needleSfx.js';
@@ -266,8 +267,11 @@ function wireDeckInteractions(mountEl) {
         playScratchTickSfx(deltaDeg);
       }
 
+      // Smoothly update bottom progress bar & clock 1:1 with pointer while scratching
+      updatePlaybackProgress(scrubTimeSec, dur);
+
       const now = performance.now();
-      if (now - lastSeekDispatch > 95) {
+      if (now - lastSeekDispatch > 110) {
         lastSeekDispatch = now;
         seekAudio(scrubTimeSec, false);
       }
