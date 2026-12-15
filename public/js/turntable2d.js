@@ -459,7 +459,7 @@ export function renderTurntable2D(mountEl) {
 
         <!-- LAYER 1: Exact Persona 5 Royal Illustrated Turntable Artwork -->
         <img
-          src="/assets/decks/phantom_deck_art.png?v=4"
+          src="/assets/decks/phantom_deck_art.png?v=5"
           alt="Phantom Vinyl Deck"
           draggable="false"
           class="deck-art-base w-full h-full object-contain block pointer-events-none"
@@ -507,14 +507,8 @@ export function renderTurntable2D(mountEl) {
 
         <!-- LAYER 3: 1:1 Coordinate-Aligned Interactive SVG (Tonearm + Star Volume Knob + Pitch Fader) -->
         <svg id="deck2dOverlaySvg" viewBox="0 0 1024 768" class="absolute inset-0 w-full h-full z-20 pointer-events-none">
-          <!-- 3A. Movable Right Vertical Pitch Fader (aligned 1:1 over artwork's right fader track: center 833, 500, angle -2.6deg) -->
+          <!-- 3A. Movable Right Vertical Pitch Fader Cap (glides directly over the cleaned artwork fader slot) -->
           <defs>
-            <linearGradient id="p5FaderSlotGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#8f0915" />
-              <stop offset="30%" stop-color="#d61326" />
-              <stop offset="75%" stop-color="#dc1428" />
-              <stop offset="100%" stop-color="#9b0b18" />
-            </linearGradient>
             <linearGradient id="p5FaderCapGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#ffffff" />
               <stop offset="45%" stop-color="#d4d4d8" />
@@ -523,20 +517,12 @@ export function renderTurntable2D(mountEl) {
           </defs>
           <g id="pitch2dHit" transform="translate(833, 500) rotate(-2.6)" style="pointer-events: auto; cursor: ns-resize; touch-action: none;">
             <title>Kéo lên/xuống để chỉnh tốc độ (0.75x - 1.25x, double-click = 1.0x)</title>
-            <!-- Invisible wider hit target for easy dragging -->
+            <!-- Invisible hit target over the entire fader slot -->
             <rect x="-26" y="-96" width="52" height="192" fill="transparent" />
-            <!-- Shaded crimson inner slot matching artwork's red fader track (hides baked cap cleanly) -->
-            <rect x="-11" y="-86" width="22" height="172" rx="2" fill="url(#p5FaderSlotGrad)" />
-            <!-- Recessed dark center groove with subtle highlight edge -->
-            <rect x="-3.5" y="-79" width="7" height="158" rx="3" fill="#050507" />
-            <line x1="3.5" y1="-76" x2="3.5" y2="76" stroke="#ff5c6c" stroke-width="1" opacity="0.45" />
-            <!-- 1.0x center detent ticks -->
-            <line x1="-10" y1="0" x2="-5" y2="0" stroke="#ffffff" stroke-width="2" opacity="0.85" />
-            <line x1="5" y1="0" x2="10" y2="0" stroke="#ffffff" stroke-width="2" opacity="0.85" />
             <!-- Persona 5 Royal 3D Comic-Ink Metallic Slider Cap -->
             <g id="pitch2dCap" transform="translate(0, 0)">
-              <!-- Drop shadow below cap -->
-              <polygon points="-16,13 18,13 15,19 -19,19" fill="#050507" opacity="0.55" />
+              <!-- Drop shadow onto the red slot below -->
+              <polygon points="-16,12 18,12 15,18 -19,18" fill="#050507" opacity="0.55" />
               <!-- Beveled metallic cap body -->
               <polygon points="-17,-11 17,-11 19,11 -15,11" fill="url(#p5FaderCapGrad)" stroke="#050507" stroke-width="3.5" stroke-linejoin="round" />
               <!-- Crisp anime specular highlight -->
