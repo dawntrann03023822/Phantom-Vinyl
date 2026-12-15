@@ -223,207 +223,261 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
     }
   }
 
+  function p5RansomTitle(text) {
+    const styles = ['is-w', 'is-b', 'is-w', 'is-r', 'is-b', 'is-w'];
+    let idx = 0;
+    return text
+      .split(' ')
+      .map(
+        (word) =>
+          `<span class="inline-flex items-center gap-0.5 mr-1.5">${[...word]
+            .map((ch) => {
+              const cls = styles[idx++ % styles.length];
+              return `<span class="p5-ransom-ch ${cls} text-base sm:text-xl">${escapeHtml(ch)}</span>`;
+            })
+            .join('')}</span>`
+      )
+      .join('');
+  }
+
   function renderModal(feedbackHtml = '') {
     modalsRoot.innerHTML = `
-      <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-[var(--bg-panel)]/95 max-w-xl w-full p-5 sm:p-6 p5-hard-shadow max-h-[90vh] overflow-y-auto">
-          <div class="flex items-center justify-between pb-3">
-            <h2 class="font-display-p5 text-2xl italic text-[var(--accent)]">ĐỒNG BỘ YOUTUBE MUSIC (2 CHIỀU)</h2>
-            <button id="closeSaveModal" class="text-lg font-black text-[var(--ink-muted)] hover:text-white px-2">✕</button>
-          </div>
+      <div class="fixed inset-0 z-50 p5-yt-modal-backdrop flex items-center justify-center p-2.5 sm:p-5">
+        <div class="relative max-w-xl w-full max-h-[92vh] overflow-y-auto overflow-x-hidden py-3 px-2 sm:px-3">
+          <!-- Top-Right Starburst CLOSE Button -->
+          <button
+            id="closeSaveModal"
+            title="Đóng"
+            class="p5-close-star-btn absolute -top-0.5 right-0 z-30 flex flex-col items-center focus:outline-none cursor-pointer"
+          >
+            <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[3px_4px_0_#000]">
+              <polygon points="40,3 50,26 75,24 56,41 66,66 42,53 20,69 26,44 5,29 30,27" fill="#09090b" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" />
+              <line x1="30" y1="30" x2="50" y2="50" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+              <line x1="50" y1="30" x2="30" y2="50" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+            </svg>
+            <span class="-mt-2.5 bg-[#09090b] text-white font-display-p5 text-[10px] tracking-widest px-1.5 py-0.5 border border-white/80 rotate-[-6deg]">CLOSE</span>
+          </button>
 
-          <!-- Tabs: Export to YT Music vs Import from YT Music -->
-          <div class="grid grid-cols-2 gap-2 mb-4">
-            <button id="tabYtExport" class="py-2 text-xs font-black uppercase p5-cut-btn transition ${activeTab === 'export' ? 'bg-[var(--accent)] text-white' : 'bg-black/60 text-zinc-400 hover:text-white'}">
-              ▲ Lưu Album lên YT Music
-            </button>
-            <button id="tabYtImport" class="py-2 text-xs font-black uppercase p5-cut-btn transition ${activeTab === 'import' ? 'bg-[var(--accent)] text-white' : 'bg-black/60 text-zinc-400 hover:text-white'}">
-              ▼ Lấy Album từ YT Music
-            </button>
-          </div>
+          <div class="p5-yt-modal-stage p-4 sm:p-6 pt-5 sm:pt-6">
+            <!-- Ransom-Note Jagged Header -->
+            <div class="flex items-center gap-1.5 pr-11 mb-3 -rotate-1">
+              <span class="text-white text-lg sm:text-xl drop-shadow-[2px_2px_0_#e60012]">★</span>
+              <div class="p5-ransom-word">${p5RansomTitle('ĐỒNG BỘ YOUTUBE MUSIC (2 CHIỀU)')}</div>
+            </div>
 
-          <!-- Logged-in Gmail Banner or 1-Click Google Login (5A) -->
-          <div class="bg-black/65 p-3.5 text-xs space-y-2.5 mb-4">
+            <!-- Main Skewed Tabs -->
+            <div class="grid grid-cols-2 gap-2.5 mb-3.5 -rotate-1">
+              <button id="tabYtExport" class="py-2 px-2 text-[11px] sm:text-xs font-black uppercase p5-cut-btn transition shadow-[4px_4px_0_#000] ${activeTab === 'export' ? 'p5-halftone-red text-white' : 'bg-[#09090b] text-zinc-300 hover:text-white'}">
+                ▲ LƯU ALBUM LÊN YT MUSIC
+              </button>
+              <button id="tabYtImport" class="py-2 px-2 text-[11px] sm:text-xs font-black uppercase p5-cut-btn transition shadow-[4px_4px_0_#000] ${activeTab === 'import' ? 'p5-halftone-red text-white' : 'bg-[#09090b] text-zinc-300 hover:text-white'}">
+                ▼ LẤY ALBUM TỪ YT MUSIC
+              </button>
+            </div>
+
+            <!-- Gmail / OAuth Skewed Card -->
+            <div class="p5-skew-card p-3 sm:p-3.5 text-xs space-y-2 mb-4">
+              ${
+                authState.user
+                  ? `
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="relative shrink-0">
+                          ${authState.user.picture ? `<img src="${escapeHtml(authState.user.picture)}" class="w-9 h-9 rounded-full border-2 border-white" />` : '<span class="text-lg">👤</span>'}
+                          <span class="absolute -top-1.5 -left-1.5 text-[11px] text-[#e60012] drop-shadow-[1px_1px_0_#fff]">★</span>
+                        </div>
+                        <div class="min-w-0">
+                          <div class="font-black text-white text-sm truncate">${escapeHtml(authState.user.name || 'YouTube Music User')}</div>
+                          <div class="text-[11px] font-mono text-[#ff3b4e] truncate">${escapeHtml(authState.user.email)} · Kệ đĩa riêng</div>
+                        </div>
+                      </div>
+                      <button id="btnLogoutGmail" type="button" class="p5-cut-btn shrink-0 px-3 py-1.5 bg-white text-black hover:bg-[#e60012] hover:text-white font-black text-[11px] transition shadow-[2px_2px_0_#000]">
+                        Đăng xuất / Đổi Gmail
+                      </button>
+                    </div>
+                  `
+                  : `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div class="font-black text-white">🔐 Đăng nhập Gmail (Kệ đĩa &amp; YT Music riêng)</div>
+                        <div class="text-[11px] text-zinc-400">Mỗi Gmail có Kệ Đĩa Vinyl &amp; Playlist tách biệt.</div>
+                      </div>
+                      ${
+                        statusInfo.oauthConfigured && statusInfo.authUrl
+                          ? `<button id="btnConnectGoogle" type="button" class="p5-cut-btn px-3.5 py-2 bg-white text-black font-black text-xs hover:bg-[#e60012] hover:text-white transition shadow-[3px_3px_0_#000]">▶ Kết nối Google 1-Click</button>`
+                          : `<span class="text-[11px] font-mono text-amber-400">Chưa điền YOUTUBE_CLIENT_ID trong .env</span>`
+                      }
+                    </div>
+                  `
+              }
+
+              <details class="p5-halftone-dark text-[11px] text-zinc-300 leading-relaxed px-2.5 py-1.5" ${!statusInfo.oauthConfigured && !savedToken ? 'open' : ''}>
+                <summary class="cursor-pointer font-bold">⚙️ Cấu hình Google OAuth (.env) hoặc dán Token thủ công</summary>
+                <div class="mt-2 space-y-2">
+                  <div class="text-zinc-300">
+                    Điền <code class="bg-black px-1 text-white">YOUTUBE_CLIENT_ID</code> &amp; <code class="bg-black px-1">YOUTUBE_CLIENT_SECRET</code> trong <code class="bg-black px-1 text-white">.env</code> (hoặc dán Token thủ công bên dưới).
+                  </div>
+                  <div class="flex gap-2">
+                    <input id="ytAccessToken" type="password" placeholder="Dán OAuth Access Token tại đây..." value="${escapeHtml(savedToken)}" class="flex-1 bg-black px-2.5 py-1.5 text-xs text-white focus:outline-none" />
+                    <button id="btnSaveToken" type="button" class="px-3 py-1.5 bg-white text-black font-black text-[11px] hover:bg-[#e60012] hover:text-white">Lưu Token</button>
+                  </div>
+                </div>
+              </details>
+            </div>
+
             ${
-              authState.user
+              activeTab === 'export'
                 ? `
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      ${authState.user.picture ? `<img src="${escapeHtml(authState.user.picture)}" class="w-8 h-8 rounded-full shrink-0" />` : '<span class="text-lg">👤</span>'}
-                      <div class="min-w-0">
-                        <div class="font-black text-white truncate">${escapeHtml(authState.user.name || 'YouTube Music User')}</div>
-                        <div class="text-[11px] font-mono text-[var(--accent)] truncate">${escapeHtml(authState.user.email)} · Kệ đĩa riêng</div>
+                  <div class="space-y-3">
+                    <!-- Destination Mode: Create New vs Append to Existing Playlist -->
+                    <div class="grid grid-cols-2 gap-2.5 -rotate-1">
+                      <button id="btnModeNewPl" type="button" class="p5-cut-btn py-2 px-2 text-xs font-black uppercase transition shadow-[4px_4px_0_#000] ${exportTargetMode === 'new' ? 'p5-halftone-red text-white' : 'bg-[#09090b] text-zinc-300 hover:text-white'}">
+                        + TẠO ALBUM MỚI
+                      </button>
+                      <button id="btnModeExistingPl" type="button" class="p5-cut-btn py-2 px-2 text-xs font-black uppercase transition shadow-[4px_4px_0_#000] ${exportTargetMode === 'existing' ? 'p5-halftone-red text-white' : 'bg-[#09090b] text-zinc-300 hover:text-white'}">
+                        📂 THÊM VÀO ALBUM CŨ
+                      </button>
+                    </div>
+
+                    ${
+                      exportTargetMode === 'new'
+                        ? `
+                          <div class="space-y-1.5 -rotate-1">
+                            <label class="inline-block bg-[#09090b] text-white text-[11px] font-black uppercase px-2.5 py-1">Tên Album / Playlist mới sẽ tạo</label>
+                            <input id="ytAlbumTitle" type="text" value="${escapeHtml(targetAlbum?.title || 'Phantom Vinyl Mix')}" class="p5-white-strip w-full px-3.5 py-2.5 text-xs font-black text-black focus:outline-none" />
+                          </div>
+                        `
+                        : `
+                          <div class="space-y-2 -rotate-1">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="bg-[#09090b] text-white text-[11px] font-black uppercase px-2.5 py-1 shadow-[2px_2px_0_#e60012]">
+                                ★ CHỌN ALBUM / PLAYLIST CÓ SẴN TRÊN YT MUSIC
+                              </span>
+                              <button id="btnRefreshExportPls" type="button" class="p5-cut-btn bg-[#e60012] text-white text-[11px] font-black px-2.5 py-1 hover:brightness-110 shadow-[2px_2px_0_#000]">
+                                🔄 Tải lại danh sách
+                              </button>
+                            </div>
+                            ${
+                              loadedPlaylists.length > 0
+                                ? `
+                                  <select id="ytExistingPlaylistSelect" class="p5-white-strip w-full px-3.5 py-2.5 text-xs sm:text-sm font-black text-black focus:outline-none cursor-pointer">
+                                    ${loadedPlaylists
+                                      .map(
+                                        (pl) =>
+                                          `<option value="${escapeHtml(pl.playlistId)}" ${pl.playlistId === selectedPlaylistId ? 'selected' : ''}>${escapeHtml(pl.title)} (${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)})</option>`
+                                      )
+                                      .join('')}
+                                  </select>
+                                `
+                                : `
+                                  <div class="p5-white-strip px-3 py-2 text-[11px] font-bold text-black leading-relaxed">
+                                    ${
+                                      savedToken
+                                        ? 'Chưa thấy playlist — bấm <b>🔄 Tải lại danh sách</b> hoặc dán trực tiếp link playlist vào ô bên dưới.'
+                                        : 'Hãy đăng nhập Gmail hoặc dán Access Token ở trên để tải các album có sẵn.'
+                                    }
+                                  </div>
+                                `
+                            }
+                            <input
+                              id="ytManualPlaylistInput"
+                              type="text"
+                              value="${escapeHtml(manualPlaylistInput)}"
+                              placeholder="Hoặc dán link / ID playlist YT Music (vd: ...?list=PLxxxx)"
+                              class="p5-halftone-dark w-full px-3.5 py-2 text-xs text-white placeholder:text-zinc-400 focus:outline-none shadow-[3px_3px_0_#000]"
+                            />
+                          </div>
+                        `
+                    }
+
+                    <!-- Track Selection List with Persona Star Checkboxes -->
+                    <div class="space-y-1.5 pt-1 -rotate-1">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="p5-cut-btn bg-[#e60012] text-white text-[11px] font-black uppercase px-3 py-1 shadow-[3px_3px_0_#000]">
+                          CHỌN BÀI MUỐN LƯU (${selectedTrackIds.size}/${allTracks.length} BÀI)
+                        </span>
+                        <button id="btnToggleAllExportTracks" type="button" class="p5-cut-btn bg-white text-black text-[11px] font-black px-3 py-1 hover:bg-[#e60012] hover:text-white transition shadow-[2px_2px_0_#000]">
+                          ${selectedTrackIds.size === allTracks.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                        </button>
+                      </div>
+                      <div class="max-h-40 overflow-y-auto space-y-1.5 pr-1 py-1">
+                        ${allTracks
+                          .map((t, idx) => {
+                            const checked = selectedTrackIds.has(t.videoId);
+                            return `
+                              <label class="p5-track-row-white flex items-center gap-2.5 px-3 py-1.5 cursor-pointer text-xs">
+                                <input type="checkbox" data-export-track="${escapeHtml(t.videoId)}" ${checked ? 'checked' : ''} class="sr-only" />
+                                <span class="shrink-0 w-5 h-5 flex items-center justify-center">
+                                  ${
+                                    checked
+                                      ? `<svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow-[1px_1px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#e60012" stroke="#09090b" stroke-width="1.6" /></svg>`
+                                      : `<span class="w-4 h-4 rounded-[3px] border-2 border-[#09090b] bg-white inline-block"></span>`
+                                  }
+                                </span>
+                                <span class="font-mono text-[11px] font-black text-zinc-500 w-5">${idx + 1}.</span>
+                                <span class="truncate flex-1 font-black text-black">${escapeHtml(t.title)}</span>
+                                <span class="text-[11px] font-bold text-zinc-600 truncate max-w-[110px]">${escapeHtml(t.artist || '')}</span>
+                              </label>
+                            `;
+                          })
+                          .join('')}
                       </div>
                     </div>
-                    <button id="btnLogoutGmail" type="button" class="px-2.5 py-1 bg-white/10 text-zinc-300 hover:bg-red-600 hover:text-white font-bold text-[11px]">
-                      Đăng xuất / Đổi Gmail
-                    </button>
+
+                    <!-- Hazard-Stripe Feedback Ribbon -->
+                    <div id="ytSyncFeedbackWrap" class="${feedbackHtml ? '' : 'hidden'} p5-hazard-ribbon">
+                      <div id="ytSyncFeedback" class="p5-hazard-ribbon-inner text-xs font-black text-center">${feedbackHtml}</div>
+                    </div>
+
+                    <!-- Bottom Action Bar -->
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1 -rotate-1">
+                      <button id="btnSyncYT" class="flex-1 p5-cut-btn p5-halftone-red text-white font-display-p5 tracking-wider text-sm sm:text-base py-2.5 px-4 hover:brightness-110 active:scale-95 transition shadow-[5px_5px_0_#000]">
+                        ${exportTargetMode === 'existing' ? '▶ THÊM VÀO ALBUM CŨ TRÊN YT MUSIC ★' : '▶ TẠO ALBUM MỚI TRÊN YT MUSIC ★'}
+                      </button>
+                      <button id="btnSaveLocalOnly" class="p5-cut-btn p5-halftone-dark text-white font-black text-xs py-2.5 px-4 hover:bg-white hover:text-black transition shadow-[4px_4px_0_#000]">
+                        💾 LƯU KỆ LOCAL
+                      </button>
+                    </div>
                   </div>
                 `
                 : `
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div class="font-black text-white">🔐 Đăng nhập Gmail (Kệ đĩa &amp; YT Music riêng từng người)</div>
-                      <div class="text-[11px] text-zinc-400">Mỗi tài khoản Gmail có Kệ Đĩa Vinyl và Playlist YouTube Music tách biệt hoàn toàn.</div>
+                  <div class="space-y-3 -rotate-1">
+                    <button id="btnLoadMyPlaylists" class="w-full p5-cut-btn p5-halftone-red text-white font-display-p5 tracking-wider text-sm sm:text-base py-2.5 hover:brightness-110 transition shadow-[4px_4px_0_#000]">
+                      🔄 TẢI BỘ SƯU TẬP / PLAYLIST TỪ YOUTUBE MUSIC CỦA TÔI ★
+                    </button>
+                    <div id="ytSyncFeedbackWrap" class="${feedbackHtml ? '' : 'hidden'} p5-hazard-ribbon">
+                      <div id="ytSyncFeedback" class="p5-hazard-ribbon-inner text-xs font-black text-center">${feedbackHtml}</div>
                     </div>
-                    ${
-                      statusInfo.oauthConfigured && statusInfo.authUrl
-                        ? `<button id="btnConnectGoogle" type="button" class="p5-cut-btn px-3.5 py-2 bg-white text-black font-black text-xs hover:bg-[var(--accent)] hover:text-white transition">▶ Kết nối Google 1-Click</button>`
-                        : `<span class="text-[11px] font-mono text-amber-400">Chưa điền YOUTUBE_CLIENT_ID trong .env</span>`
-                    }
+                    <div id="ytImportList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      ${
+                        loadedPlaylists.length === 0
+                          ? '<div class="p5-white-strip px-3 py-2.5 text-xs font-bold text-black">Bấm nút đỏ ở trên để tải toàn bộ album/playlist bạn đã lưu trên YouTube Music.</div>'
+                          : loadedPlaylists
+                              .map(
+                                (pl, i) => `
+                                  <div class="p5-track-row-white flex items-center justify-between gap-3 p-2">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                      <div class="w-11 h-11 shrink-0 bg-zinc-900 overflow-hidden flex items-center justify-center font-black text-[10px] text-white">
+                                        ${pl.coverUrl ? `<img src="/api/img-proxy?url=${encodeURIComponent(pl.coverUrl)}" class="w-full h-full object-cover" onerror="this.remove()" />` : 'YT'}
+                                      </div>
+                                      <div class="min-w-0">
+                                        <div class="text-xs font-black text-black truncate">${escapeHtml(pl.title)}</div>
+                                        <div class="text-[11px] text-zinc-600 font-mono font-bold">${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)}</div>
+                                      </div>
+                                    </div>
+                                    <button data-import-pl="${i}" class="shrink-0 p5-cut-btn bg-[#09090b] text-white font-black text-[11px] px-3 py-1.5 hover:bg-[#e60012] transition shadow-[2px_2px_0_#000]">
+                                      💿 ĐƯA LÊN KỆ
+                                    </button>
+                                  </div>
+                                `
+                              )
+                              .join('')
+                      }
+                    </div>
                   </div>
                 `
             }
-
-            <details class="text-[11px] text-zinc-400 leading-relaxed pt-1 border-t border-white/10" ${!statusInfo.oauthConfigured && !savedToken ? 'open' : ''}>
-              <summary class="cursor-pointer text-zinc-300 font-bold">⚙️ Cấu hình Google OAuth (.env) hoặc dán Token thủ công</summary>
-              <div class="mt-2 space-y-2">
-                <div class="text-zinc-300">
-                  <b>Cách 5A (Khuyên dùng — ai vào cũng bấm Kết nối Google 1-Click):</b> Mở file <code class="bg-black px-1 text-white">.env</code> trong thư mục dự án, điền <code class="bg-black px-1">YOUTUBE_CLIENT_ID</code> &amp; <code class="bg-black px-1">YOUTUBE_CLIENT_SECRET</code> (Redirect URI: <code class="bg-black px-1">http://localhost:3001/api/yt-sync/callback</code>) rồi khởi động lại server.
-                </div>
-                <div class="flex gap-2">
-                  <input id="ytAccessToken" type="password" placeholder="Hoặc dán OAuth Access Token tại đây..." value="${escapeHtml(savedToken)}" class="flex-1 bg-black px-2.5 py-1.5 text-xs text-white focus:outline-none" />
-                  <button id="btnSaveToken" type="button" class="px-3 py-1.5 bg-white/10 text-white font-bold text-[11px] hover:bg-[var(--accent)]">Lưu Token</button>
-                </div>
-              </div>
-            </details>
           </div>
-
-          ${
-            activeTab === 'export'
-              ? `
-                <div class="space-y-3">
-                  <!-- Destination Mode: Create New vs Append to Existing Playlist -->
-                  <div class="grid grid-cols-2 gap-2">
-                    <button id="btnModeNewPl" type="button" class="py-1.5 px-2 text-[11px] font-black uppercase transition ${exportTargetMode === 'new' ? 'bg-white text-black' : 'bg-black/60 text-zinc-400 hover:text-white'}">
-                      + Tạo Album Mới
-                    </button>
-                    <button id="btnModeExistingPl" type="button" class="py-1.5 px-2 text-[11px] font-black uppercase transition ${exportTargetMode === 'existing' ? 'bg-white text-black' : 'bg-black/60 text-zinc-400 hover:text-white'}">
-                      📂 Thêm vào Album Cũ
-                    </button>
-                  </div>
-
-                  ${
-                    exportTargetMode === 'new'
-                      ? `
-                        <div>
-                          <label class="block text-xs font-black uppercase text-zinc-400 mb-1">Tên Album / Playlist mới sẽ tạo</label>
-                          <input id="ytAlbumTitle" type="text" value="${escapeHtml(targetAlbum?.title || 'Phantom Vinyl Mix')}" class="w-full bg-black/80 px-3 py-2 text-xs text-white focus:outline-none" />
-                        </div>
-                      `
-                      : `
-                        <div class="space-y-1.5">
-                          <div class="flex items-center justify-between">
-                            <label class="block text-xs font-black uppercase text-zinc-400">Chọn Album / Playlist có sẵn trên YT Music</label>
-                            <button id="btnRefreshExportPls" type="button" class="text-[11px] font-bold text-[var(--accent)] hover:underline">
-                              🔄 Tải lại danh sách
-                            </button>
-                          </div>
-                          ${
-                            loadedPlaylists.length > 0
-                              ? `
-                                <select id="ytExistingPlaylistSelect" class="w-full bg-black/85 px-3 py-2 text-xs text-white focus:outline-none">
-                                  ${loadedPlaylists
-                                    .map(
-                                      (pl) =>
-                                        `<option value="${escapeHtml(pl.playlistId)}" ${pl.playlistId === selectedPlaylistId ? 'selected' : ''}>${escapeHtml(pl.title)} (${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)})</option>`
-                                    )
-                                    .join('')}
-                                </select>
-                              `
-                              : `
-                                <div class="bg-black/60 px-3 py-2 text-[11px] text-amber-400 leading-relaxed">
-                                  ${
-                                    savedToken
-                                      ? 'YouTube trả về <b>0 playlist</b> cho kênh hiện tại (thường do Gmail của bạn có <b>Brand Account / 2 kênh YouTube</b> và lúc đăng nhập đã chọn nhầm kênh phụ). Bạn hãy bấm <b>Đăng xuất / Đổi Gmail</b> rồi chọn đúng kênh YouTube Music có playlist, <b>hoặc dán trực tiếp link playlist vào ô dưới</b>:'
-                                      : 'Hãy đăng nhập Gmail hoặc dán Access Token ở trên để tải các album có sẵn.'
-                                  }
-                                </div>
-                              `
-                          }
-                          <input
-                            id="ytManualPlaylistInput"
-                            type="text"
-                            value="${escapeHtml(manualPlaylistInput)}"
-                            placeholder="Hoặc dán link / ID playlist YT Music (vd: ...?list=PLxxxx)"
-                            class="w-full bg-black/80 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none"
-                          />
-                        </div>
-                      `
-                  }
-
-                  <!-- Track Selection List (save all or just a few selected tracks) -->
-                  <div class="bg-black/55 p-2.5 space-y-1.5">
-                    <div class="flex items-center justify-between text-[11px]">
-                      <span class="font-black uppercase text-zinc-300">
-                        Chọn bài muốn lưu (${selectedTrackIds.size}/${allTracks.length} bài)
-                      </span>
-                      <button id="btnToggleAllExportTracks" type="button" class="font-bold text-[var(--accent)] hover:underline">
-                        ${selectedTrackIds.size === allTracks.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
-                      </button>
-                    </div>
-                    <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
-                      ${allTracks
-                        .map(
-                          (t, idx) => `
-                            <label class="flex items-center gap-2 px-2 py-1 bg-white/5 hover:bg-white/10 cursor-pointer text-xs">
-                              <input type="checkbox" data-export-track="${escapeHtml(t.videoId)}" ${selectedTrackIds.has(t.videoId) ? 'checked' : ''} class="accent-[#e60012]" />
-                              <span class="font-mono text-[10px] text-zinc-500 w-4">${idx + 1}.</span>
-                              <span class="truncate flex-1 text-white">${escapeHtml(t.title)}</span>
-                              <span class="text-[10px] text-zinc-400 truncate max-w-[110px]">${escapeHtml(t.artist || '')}</span>
-                            </label>
-                          `
-                        )
-                        .join('')}
-                    </div>
-                  </div>
-
-                  <div id="ytSyncFeedback" class="text-xs font-mono text-zinc-300">${feedbackHtml}</div>
-                  <div class="flex flex-wrap gap-2 pt-1">
-                    <button id="btnSyncYT" class="flex-1 p5-cut-btn bg-[var(--accent)] text-white font-black text-xs py-2.5 hover:brightness-110 transition">
-                      ${exportTargetMode === 'existing' ? '▶ THÊM VÀO ALBUM CŨ TRÊN YT MUSIC' : '▶ TẠO ALBUM MỚI TRÊN YT MUSIC'}
-                    </button>
-                    <button id="btnSaveLocalOnly" class="flex-1 bg-white/10 text-white font-black text-xs py-2.5 hover:bg-white hover:text-black transition">
-                      💾 LƯU KỆ LOCAL
-                    </button>
-                  </div>
-                </div>
-              `
-              : `
-                <div class="space-y-3">
-                  <button id="btnLoadMyPlaylists" class="w-full p5-cut-btn bg-[var(--accent)] text-white font-black text-xs py-2.5 hover:brightness-110 transition">
-                    🔄 TẢI BỘ SƯU TẬP / PLAYLIST TỪ YOUTUBE MUSIC CỦA TÔI
-                  </button>
-                  <div id="ytSyncFeedback" class="text-xs font-mono text-zinc-300">${feedbackHtml}</div>
-                  <div id="ytImportList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                    ${
-                      loadedPlaylists.length === 0
-                        ? '<div class="text-xs text-zinc-400 italic py-2">Dán Access Token ở trên rồi bấm nút Tải bộ sưu tập để xem các album/playlist bạn đã lưu trên YouTube Music.</div>'
-                        : loadedPlaylists
-                            .map(
-                              (pl, i) => `
-                                <div class="flex items-center justify-between gap-3 bg-black/60 p-2.5">
-                                  <div class="flex items-center gap-2.5 min-w-0">
-                                    <div class="w-11 h-11 shrink-0 bg-zinc-900 overflow-hidden flex items-center justify-center font-black text-[10px]">
-                                      ${pl.coverUrl ? `<img src="/api/img-proxy?url=${encodeURIComponent(pl.coverUrl)}" class="w-full h-full object-cover" onerror="this.remove()" />` : 'YT'}
-                                    </div>
-                                    <div class="min-w-0">
-                                      <div class="text-xs font-black text-white truncate">${escapeHtml(pl.title)}</div>
-                                      <div class="text-[11px] text-zinc-400 font-mono">${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)}</div>
-                                    </div>
-                                  </div>
-                                  <button data-import-pl="${i}" class="shrink-0 p5-cut-btn bg-white text-black font-black text-[11px] px-3 py-1.5 hover:bg-[var(--accent)] hover:text-white transition">
-                                    💿 ĐƯA LÊN KỆ
-                                  </button>
-                                </div>
-                              `
-                            )
-                            .join('')
-                    }
-                  </div>
-                </div>
-              `
-          }
         </div>
       </div>
     `;
@@ -437,6 +491,13 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
       activeTab = 'import';
       renderModal();
     };
+
+    function setFeedback(html) {
+      const wrap = modalsRoot.querySelector('#ytSyncFeedbackWrap');
+      const box = modalsRoot.querySelector('#ytSyncFeedback');
+      if (box) box.innerHTML = html;
+      if (wrap) wrap.classList.toggle('hidden', !html);
+    }
 
     const tokenInput = modalsRoot.querySelector('#ytAccessToken');
     modalsRoot.querySelector('#btnSaveToken')?.addEventListener('click', async () => {
@@ -486,8 +547,7 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
       modalsRoot.querySelector('#btnRefreshExportPls')?.addEventListener('click', async () => {
         savedToken = tokenInput?.value.trim() || savedToken;
         if (!savedToken) {
-          modalsRoot.querySelector('#ytSyncFeedback').innerHTML =
-            '<span class="text-amber-400">⚠ Vui lòng đăng nhập Gmail hoặc dán Token trước nhé.</span>';
+          setFeedback('<span class="text-red-700">⚠ Vui lòng đăng nhập Gmail hoặc dán Token trước nhé.</span>');
           return;
         }
         await fetchUserPlaylistsQuiet();
@@ -538,19 +598,20 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
 
         const pickedIds = allTracks.map((t) => t.videoId).filter((id) => id && selectedTrackIds.has(id));
         if (pickedIds.length === 0) {
-          feedback.innerHTML = '<span class="text-amber-400">⚠ Hãy tích chọn ít nhất 1 bài hát để lưu nhé!</span>';
+          setFeedback('<span class="text-red-700">⚠ Hãy tích chọn ít nhất 1 bài hát để lưu nhé!</span>');
           return;
         }
         const targetPl = manualPlaylistInput.trim() || selectedPlaylistId;
         if (exportTargetMode === 'existing' && !targetPl) {
-          feedback.innerHTML = '<span class="text-amber-400">⚠ Vui lòng chọn 1 album/playlist có sẵn hoặc dán link playlist vào ô trống.</span>';
+          setFeedback('<span class="text-red-700">⚠ Vui lòng chọn 1 album/playlist có sẵn hoặc dán link playlist vào ô trống.</span>');
           return;
         }
 
-        feedback.textContent =
+        setFeedback(
           exportTargetMode === 'existing'
             ? `Đang thêm ${pickedIds.length} bài hát vào album cũ trên YouTube Music...`
-            : 'Đang tạo playlist mới & thêm từng bài hát lên YouTube Music...';
+            : 'Đang tạo playlist mới & thêm từng bài hát lên YouTube Music...'
+        );
         try {
           const res = await fetch('/api/yt-sync/save-album', {
             method: 'POST',
@@ -573,17 +634,19 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
               data.failedCount > 0
                 ? ` <span class="text-amber-400">(${data.failedCount} bài lỗi: ${escapeHtml(data.failedItems?.[0]?.error || 'YouTube từ chối')})</span>`
                 : '';
-            feedback.innerHTML = `<span class="text-green-400 font-bold">✓ Đã thêm ${data.addedCount}/${data.totalCount} bài${skipNote}!</span>${failNote} <a href="${escapeHtml(data.ytMusicUrl)}" target="_blank" class="underline text-[var(--accent)] ml-1">Mở trên YouTube Music ↗</a>`;
+            setFeedback(
+              `<span class="text-emerald-700 font-black">✓ Đã thêm ${data.addedCount}/${data.totalCount} bài${skipNote}!</span>${failNote} <a href="${escapeHtml(data.ytMusicUrl)}" target="_blank" class="underline text-[#e60012] ml-1">Mở trên YouTube Music ↗</a>`
+            );
             onDone?.(
               exportTargetMode === 'existing'
                 ? `Đã thêm ${data.addedCount} bài vào playlist trên YouTube Music!`
                 : `Đã lưu album "${title}" lên YouTube Music!`
             );
           } else {
-            feedback.innerHTML = `<span class="text-amber-400">⚠ ${escapeHtml(data.message || data.error || 'Chưa có OAuth token hợp lệ.')}</span>`;
+            setFeedback(`<span class="text-red-700">⚠ ${escapeHtml(data.message || data.error || 'Chưa có OAuth token hợp lệ.')}</span>`);
           }
         } catch (err) {
-          feedback.innerHTML = `<span class="text-red-400">Lỗi kết nối: ${escapeHtml(err.message)}</span>`;
+          setFeedback(`<span class="text-red-700">Lỗi kết nối: ${escapeHtml(err.message)}</span>`);
         }
       };
     } else {

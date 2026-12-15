@@ -688,3 +688,120 @@ input[type='range'] {
   filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.75));
 }
 
+/* ================================================================
+   PERSONA 5 ROYAL — YOUTUBE SYNC MODAL (Jagged Ransom-Note UI)
+   ================================================================ */
+.p5-yt-modal-backdrop {
+  background: radial-gradient(circle at 50% 45%, rgba(160, 0, 18, 0.35), rgba(4, 4, 6, 0.88) 72%);
+  backdrop-filter: blur(6px);
+}
+
+.p5-yt-modal-stage {
+  position: relative;
+  transform: rotate(-1.2deg);
+  background:
+    radial-gradient(circle, rgba(230, 0, 18, 0.16) 1.5px, transparent 1.5px) 0 0 / 10px 10px,
+    linear-gradient(155deg, rgba(16, 16, 20, 0.96) 0%, rgba(7, 7, 10, 0.98) 100%);
+  clip-path: polygon(1.5% 2%, 98% 0%, 100% 97%, 2% 100%, 0% 42%);
+  box-shadow: 12px 14px 0 #000000, -6px -6px 0 rgba(230, 0, 18, 0.85);
+}
+
+.p5-ransom-word {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+.p5-ransom-ch {
+  display: inline-block;
+  font-family: 'Anton', 'Bangers', Impact, sans-serif;
+  line-height: 1;
+  padding: 2px 4px;
+  font-style: italic;
+  text-transform: uppercase;
+}
+.p5-ransom-ch.is-w {
+  background: #ffffff;
+  color: #09090b;
+  transform: rotate(-3deg);
+  box-shadow: 2px 2px 0 #000000;
+}
+.p5-ransom-ch.is-b {
+  background: #09090b;
+  color: #ffffff;
+  transform: rotate(2.5deg);
+  box-shadow: 2px 2px 0 #e60012;
+}
+.p5-ransom-ch.is-r {
+  background: #e60012;
+  color: #ffffff;
+  transform: rotate(-2deg);
+  box-shadow: 2px 2px 0 #000000;
+}
+
+.p5-skew-card {
+  transform: skewX(-4deg) rotate(-0.8deg);
+  background: #09090b;
+  box-shadow: 5px 5px 0 #000000, -2px -2px 0 rgba(255, 255, 255, 0.9);
+}
+.p5-skew-card > * {
+  transform: skewX(4deg);
+}
+
+.p5-white-strip {
+  background: #fafafa;
+  color: #09090b;
+  clip-path: polygon(1% 0%, 100% 3%, 99% 98%, 0% 95%);
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.p5-track-row-white {
+  background: #fafafa;
+  color: #09090b;
+  clip-path: polygon(0.8% 0%, 100% 2%, 99.2% 100%, 0% 97%);
+  box-shadow: 3px 3px 0 #000000;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+.p5-track-row-white:hover {
+  transform: translateX(3px) scale(1.008);
+  background: #ffffff;
+}
+
+.p5-hazard-ribbon {
+  background:
+    repeating-linear-gradient(
+      -55deg,
+      #09090b 0px,
+      #09090b 7px,
+      #fafafa 7px,
+      #fafafa 14px
+    );
+  padding: 3px 14px;
+  transform: skewX(-10deg) rotate(-0.8deg);
+  box-shadow: 4px 4px 0 #000000;
+}
+.p5-hazard-ribbon-inner {
+  background: #fafafa;
+  color: #09090b;
+  padding: 5px 12px;
+}
+
+.p5-halftone-dark {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.14) 1.2px, transparent 1.2px) 0 0 / 8px 8px,
+    #09090b;
+}
+
+.p5-halftone-red {
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.25) 1.4px, transparent 1.4px) 0 0 / 8px 8px,
+    #e60012;
+}
+
+.p5-close-star-btn {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.p5-close-star-btn:hover {
+  transform: rotate(12deg) scale(1.1);
+}
+
