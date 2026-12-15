@@ -10,6 +10,7 @@ import {
 } from './store.js';
 import { seekAudio, setScratchPause, syncAudioWithState } from './ytAudio.js';
 import { playNeedleDropSfx, playScratchTickSfx } from './needleSfx.js';
+import { triggerMascotReaction } from './kasumiMascot.js';
 
 function escapeHtml(str = '') {
   return String(str)
@@ -265,6 +266,9 @@ function wireDeckInteractions(mountEl) {
 
       if (themeState.needleSfxEnabled && Math.abs(deltaDeg) > 2.4) {
         playScratchTickSfx(deltaDeg);
+      }
+      if (Math.abs(deltaDeg) > 4.5) {
+        triggerMascotReaction('dizzy', 1400);
       }
 
       // Smoothly update bottom progress bar & clock 1:1 with pointer while scratching

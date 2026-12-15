@@ -4,6 +4,7 @@ import {
   stageTrackForCustomVinyl,
 } from './store.js';
 import { triggerMountAlbum } from './radialShelf.js';
+import { triggerMascotReaction } from './kasumiMascot.js';
 
 function escapeHtml(str = '') {
   return String(str)
@@ -223,8 +224,14 @@ export function initSearchBar(rootEl, { onNotify, onSearchingChange } = {}) {
       }
       statusEl.textContent = data.offlineFallback ? 'LOCAL KỆ ĐĨA' : 'YT MUSIC LIVE';
       renderResults(mergedAlbums, mergedSingles);
+      if (mergedAlbums.length === 0 && mergedSingles.length === 0) {
+        triggerMascotReaction('confused', 3000, `"Ủa? Sumi tìm không thấy bài <b>${escapeHtml(q)}</b> rồi Senpai ơi... thử từ khóa khác nha! ?"`);
+      }
     } catch {
       statusEl.textContent = 'LOCAL KỆ ĐĨA';
+      if (local.albums.length === 0 && local.singles.length === 0) {
+        triggerMascotReaction('confused', 3000);
+      }
     } finally {
       onSearchingChange?.(false);
     }

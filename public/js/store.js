@@ -226,6 +226,7 @@ export function toggleSaveAlbum(albumId) {
     libraryState.savedIds.splice(idx, 1);
   } else {
     libraryState.savedIds.push(albumId);
+    emit('favorite');
   }
   persistLibrary();
   emit('library');
@@ -235,6 +236,7 @@ export function stageTrackForCustomVinyl(track) {
   if (!track?.videoId) return;
   if (!libraryState.customDraftTracks.some((t) => t.videoId === track.videoId)) {
     libraryState.customDraftTracks.push(track);
+    emit('favorite');
     emit('library');
   }
 }

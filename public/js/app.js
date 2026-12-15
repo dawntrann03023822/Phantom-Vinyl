@@ -29,7 +29,7 @@ import { renderRadialShelf } from './radialShelf.js';
 import { renderCurvedTracklist } from './curvedTracklist.js';
 import { renderLyricsInto } from './lyricsPanel.js';
 import { initSearchBar } from './searchBar.js';
-import { renderKasumiMascot, setMascotSearching, setMascotMessage } from './kasumiMascot.js';
+import { renderKasumiMascot, setMascotSearching, setMascotMessage, triggerMascotReaction } from './kasumiMascot.js';
 import { openCustomVinylModal, openSaveYouTubeModal } from './modals.js';
 
 function formatTime(sec) {
@@ -274,9 +274,29 @@ document.getElementById('btnReopenShelf').onclick = () => openShelfView();
 document.getElementById('btnReturnToDeck').onclick = () => returnToPlayerView();
 el.btnBgTogglePlay.onclick = () => togglePlayPause();
 
+let rapidSkipCount = 0;
+let rapidSkipTimer = null;
+function trackRapidSkip() {
+  rapidSkipCount += 1;
+  if (rapidSkipTimer) clearTimeout(rapidSkipTimer);
+  rapidSkipTimer = setTimeout(() => {
+    rapidSkipCount = 0;
+  }, 1500);
+  if (rapidSkipCount >= 3) {
+    triggerMascotReaction('dizzy', 1500);
+    rapidSkipCount = 0;
+  }
+}
+
 el.btnPlayPause.onclick = () => togglePlayPause();
-document.getElementById('btnNextTrack').onclick = () => nextTrack();
-document.getElementById('btnPrevTrack').onclick = () => prevTrack();
+document.getElementById('btnNextTrack').onclick = () => {
+  trackRapidSkip();
+  nextTrack();
+};
+document.getElementById('btnPrevTrack').onclick = () => {
+  trackRapidSkip();
+  prevTrack();
+};
 el.btnToggleSaveAlbum.onclick = () => {
   if (playerState.activeAlbum) toggleSaveAlbum(playerState.activeAlbum.id);
 };
@@ -381,6 +401,10 @@ subscribe((scope) => {
   }
   if (scope === 'audio') {
     syncAudioSettings();
+    return;
+  }
+  if (scope === 'favorite') {
+    triggerMascotReaction('loved', 2800);
     return;
   }
   // During the 500ms initial roll-out transition, skip heavy DOM rebuilds & YouTube iframe load so GPU animation stays 60fps!

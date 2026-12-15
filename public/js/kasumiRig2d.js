@@ -78,6 +78,84 @@ export function createKasumiRig2D(containerEl) {
               <text x="262" y="106" font-size="30" font-weight="900" fill="#ff2a3c">♫</text>
             </g>
 
+            <!-- 5. VIBING / IN THE ZONE: Confident Half-Lids, Smirk & Persona Headphones -->
+            <g id="plushVibingFace" opacity="0">
+              <!-- Stylish Persona Red/Black Headphones -->
+              <path d="M 48 195 C 48 92, 272 92, 272 195" fill="none" stroke="#09090b" stroke-width="14" stroke-linecap="round" />
+              <path d="M 48 195 C 48 92, 272 92, 272 195" fill="none" stroke="#dc1428" stroke-width="7" stroke-linecap="round" />
+              <rect x="34" y="176" width="22" height="48" rx="9" fill="#18181b" stroke="#09090b" stroke-width="4" />
+              <rect x="38" y="184" width="8" height="32" rx="4" fill="#dc1428" />
+              <rect x="264" y="176" width="22" height="48" rx="9" fill="#18181b" stroke="#09090b" stroke-width="4" />
+              <rect x="274" y="184" width="8" height="32" rx="4" fill="#dc1428" />
+              <!-- Confident half-lids -->
+              <path d="M 88 182 Q 114 188 138 184 L 138 172 L 88 172 Z" fill="#f7e8dd" />
+              <path d="M 88 185 Q 114 190 138 186" fill="none" stroke="#241515" stroke-width="5" stroke-linecap="round" />
+              <path d="M 182 184 Q 206 188 232 182 L 232 172 L 182 172 Z" fill="#f7e8dd" />
+              <path d="M 182 186 Q 206 190 232 185" fill="none" stroke="#241515" stroke-width="5" stroke-linecap="round" />
+              <!-- Cool smirk -->
+              <ellipse cx="160" cy="244" rx="16" ry="8" fill="#f7e8dd" />
+              <path d="M 148 244 Q 162 250 173 240" fill="none" stroke="#241515" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+
+            <!-- 6. SLEEPY / ON HOLD: Drowsy (- -) Eyes, Yawn & Floating zZz -->
+            <g id="plushSleepyFace" opacity="0">
+              <ellipse cx="114" cy="202" rx="26" ry="27" fill="#f7e8dd" />
+              <line x1="94" y1="204" x2="134" y2="204" stroke="#241515" stroke-width="6" stroke-linecap="round" />
+              <ellipse cx="206" cy="202" rx="26" ry="27" fill="#f7e8dd" />
+              <line x1="186" y1="204" x2="226" y2="204" stroke="#241515" stroke-width="6" stroke-linecap="round" />
+              <!-- Little yawn mouth -->
+              <ellipse cx="160" cy="245" rx="15" ry="9" fill="#f7e8dd" />
+              <ellipse cx="160" cy="246" rx="7" ry="8" fill="#be123c" stroke="#241515" stroke-width="2.8" />
+            </g>
+            <g id="plushSleepyZzz" opacity="0" fill="#fafafa" stroke="#09090b" stroke-width="2">
+              <text x="242" y="138" font-size="22" font-weight="900">z</text>
+              <text x="262" y="114" font-size="28" font-weight="900" fill="#fbbf24">Z</text>
+              <text x="284" y="88" font-size="20" font-weight="900">z</text>
+            </g>
+
+            <!-- 7. LOVED / FAVORITED: Heart Eyes (♥ ♥) + Floating Hearts -->
+            <g id="plushLovedFace" opacity="0">
+              <path d="M 114 218 C 94 205, 92 184, 106 184 C 112 184, 114 190, 114 190 C 114 190, 116 184, 122 184 C 136 184, 134 205, 114 218 Z" fill="#f43f5e" stroke="#241515" stroke-width="2.6" />
+              <path d="M 206 218 C 186 205, 184 184, 198 184 C 204 184, 206 190, 206 190 C 206 190, 208 184, 214 184 C 228 184, 226 205, 206 218 Z" fill="#f43f5e" stroke="#241515" stroke-width="2.6" />
+              <ellipse cx="86" cy="232" rx="18" ry="10" fill="#fb7185" opacity="0.65" />
+              <ellipse cx="234" cy="232" rx="18" ry="10" fill="#fb7185" opacity="0.65" />
+            </g>
+            <g id="plushLovedHearts" opacity="0" fill="#f43f5e" stroke="#fafafa" stroke-width="2">
+              <text x="26" y="122" font-size="28">♥</text>
+              <text x="266" y="102" font-size="32">♥</text>
+            </g>
+
+            <!-- 8. DIZZY / SCRATCHING: Spiral Eyes (@ @) -->
+            <g id="plushDizzyFace" opacity="0">
+              <ellipse cx="114" cy="202" rx="25" ry="26" fill="#fafafa" stroke="#241515" stroke-width="3" />
+              <path id="plushSpiralL" d="M 114 202 m -2 0 a 4 4 0 1 1 8 0 a 8 8 0 1 1 -16 0 a 13 13 0 1 1 26 0" fill="none" stroke="#241515" stroke-width="3.5" stroke-linecap="round" style="transform-origin: 114px 202px;" />
+              <ellipse cx="206" cy="202" rx="25" ry="26" fill="#fafafa" stroke="#241515" stroke-width="3" />
+              <path id="plushSpiralR" d="M 206 202 m -2 0 a 4 4 0 1 1 8 0 a 8 8 0 1 1 -16 0 a 13 13 0 1 1 26 0" fill="none" stroke="#241515" stroke-width="3.5" stroke-linecap="round" style="transform-origin: 206px 202px;" />
+              <ellipse cx="160" cy="246" rx="15" ry="9" fill="#f7e8dd" />
+              <path d="M 148 246 Q 154 240 160 246 Q 166 252 172 246" fill="none" stroke="#241515" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+
+            <!-- 9. CONFUSED / GLITCH: Anime Sweat Drop + Question Mark (?) -->
+            <g id="plushConfusedFace" opacity="0">
+              <!-- Sweat drop -->
+              <path d="M 248 158 C 254 172, 260 180, 260 187 A 12 12 0 1 1 236 187 C 236 180, 242 172, 248 158 Z" fill="#7dd3fc" stroke="#09090b" stroke-width="3" />
+              <!-- Question mark -->
+              <text x="268" y="128" font-size="42" font-weight="900" fill="#facc15" stroke="#09090b" stroke-width="2.5">?</text>
+              <!-- Puzzled mouth -->
+              <ellipse cx="160" cy="245" rx="14" ry="8" fill="#f7e8dd" />
+              <circle cx="160" cy="246" r="5" fill="#be123c" stroke="#241515" stroke-width="2.5" />
+            </g>
+
+            <!-- 10. BUFFERING / LOADING: One-Eye Squint + Signal Arc -->
+            <g id="plushBufferingFace" opacity="0">
+              <ellipse cx="114" cy="202" rx="25" ry="26" fill="#f7e8dd" />
+              <path d="M 96 196 L 128 204 L 96 212" fill="none" stroke="#241515" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+              <g id="plushBufferSpin" style="transform-origin: 274px 104px;">
+                <circle cx="274" cy="104" r="16" fill="none" stroke="#27272a" stroke-width="5" />
+                <path d="M 274 88 A 16 16 0 0 1 290 104" fill="none" stroke="#e60012" stroke-width="5" stroke-linecap="round" />
+              </g>
+            </g>
+
             <!-- Subtle Eye-Tracking Glint Sparkles (follow mouse inside her clover eyes!) -->
             <g id="plushEyeGlints">
               <circle id="plushGlintL" cx="112" cy="192" r="4.5" fill="#ffffff" opacity="0.92" />
@@ -110,6 +188,17 @@ export function createKasumiRig2D(containerEl) {
   const elHypedFace = stage.querySelector('#plushHypedFace');
   const elDeepFace = stage.querySelector('#plushDeepFace');
   const elChillNotes = stage.querySelector('#plushChillNotes');
+  const elVibingFace = stage.querySelector('#plushVibingFace');
+  const elSleepyFace = stage.querySelector('#plushSleepyFace');
+  const elSleepyZzz = stage.querySelector('#plushSleepyZzz');
+  const elLovedFace = stage.querySelector('#plushLovedFace');
+  const elLovedHearts = stage.querySelector('#plushLovedHearts');
+  const elDizzyFace = stage.querySelector('#plushDizzyFace');
+  const elSpiralL = stage.querySelector('#plushSpiralL');
+  const elSpiralR = stage.querySelector('#plushSpiralR');
+  const elConfusedFace = stage.querySelector('#plushConfusedFace');
+  const elBufferingFace = stage.querySelector('#plushBufferingFace');
+  const elBufferSpin = stage.querySelector('#plushBufferSpin');
   const elGlintL = stage.querySelector('#plushGlintL');
   const elGlintR = stage.querySelector('#plushGlintR');
   const elMouthOpen = stage.querySelector('#plushMouthOpen');
@@ -147,7 +236,18 @@ export function createKasumiRig2D(containerEl) {
     const t = now / 1000;
 
     // 1. Beat rhythm by mood
-    const bpm = state.mood === 'hyped' ? 122 : state.mood === 'chill' ? 84 : state.mood === 'emotional' ? 70 : 62;
+    const bpm =
+      state.mood === 'hyped'
+        ? 122
+        : state.mood === 'vibing'
+        ? 104
+        : state.mood === 'chill'
+        ? 84
+        : state.mood === 'emotional'
+        ? 70
+        : state.mood === 'sleepy'
+        ? 44
+        : 62;
     const beatRad = (bpm / 60) * Math.PI * 2;
     const beatWave = state.isPlaying ? Math.sin(t * beatRad * 0.5) : Math.sin(t * 2.0) * 0.25;
     const beatHop = state.isPlaying ? Math.abs(Math.sin(t * beatRad * 0.5)) : 0;
@@ -189,10 +289,14 @@ export function createKasumiRig2D(containerEl) {
 
     // 5. Head Bob & Tilt
     const headRot =
-      beatWave * (state.mood === 'hyped' ? 7.5 : state.mood === 'chill' ? 5.0 : 3.0) +
+      beatWave * (state.mood === 'hyped' ? 7.5 : state.mood === 'vibing' ? 6.2 : state.mood === 'chill' ? 5.0 : 3.0) +
       state.lookX * 5.5 +
-      (state.mood === 'searching' ? -8 : 0);
-    const headNodY = beatHop * (state.mood === 'hyped' ? 4.0 : 1.8) + state.lookY * 3.0;
+      (state.mood === 'searching' ? -8 : state.mood === 'confused' ? 13 : state.mood === 'sleepy' ? -4 : 0) +
+      (state.mood === 'dizzy' ? Math.sin(t * 22) * 8 : 0);
+    const headNodY =
+      beatHop * (state.mood === 'hyped' ? 4.0 : state.mood === 'vibing' ? 4.5 : 1.8) +
+      state.lookY * 3.0 +
+      (state.mood === 'buffering' ? -3 : 0);
     elHead.style.transform = `translate(${(state.lookX * 2.5).toFixed(2)}px, ${headNodY.toFixed(2)}px) rotate(${headRot.toFixed(2)}deg)`;
 
     // 6. Spring-Physics Ponytail wagging behind head
@@ -220,12 +324,40 @@ export function createKasumiRig2D(containerEl) {
     }
     const isChill = state.mood === 'chill' && state.pokeTimeLeft <= 0;
     const isDeep = state.mood === 'emotional' && state.pokeTimeLeft <= 0;
-    const isHyped = (state.mood === 'hyped' && state.isPlaying) || state.pokeTimeLeft > 0;
-    const eyesClosed = state.blinkProgress > 0 || isChill;
+    const isVibing = state.mood === 'vibing' && state.pokeTimeLeft <= 0;
+    const isSleepy = state.mood === 'sleepy' && state.pokeTimeLeft <= 0;
+    const isLoved = state.mood === 'loved';
+    const isDizzy = state.mood === 'dizzy';
+    const isConfused = state.mood === 'confused';
+    const isBuffering = state.mood === 'buffering';
+    const isHyped = ((state.mood === 'hyped' && state.isPlaying) || state.pokeTimeLeft > 0) && !isLoved && !isDizzy;
+    const eyesClosed = (state.blinkProgress > 0 || isChill) && !isDizzy && !isLoved && !isSleepy;
 
     elEyelids.setAttribute('opacity', eyesClosed ? '1' : '0');
     elHypedFace.setAttribute('opacity', !eyesClosed && isHyped ? '1' : '0');
     elDeepFace.setAttribute('opacity', !eyesClosed && isDeep ? '1' : '0');
+    elVibingFace.setAttribute('opacity', !eyesClosed && isVibing ? '1' : '0');
+    elSleepyFace.setAttribute('opacity', isSleepy ? '1' : '0');
+    elSleepyZzz.setAttribute('opacity', isSleepy ? (0.55 + 0.4 * Math.sin(t * 2.2)).toFixed(2) : '0');
+    if (isSleepy) {
+      elSleepyZzz.setAttribute('transform', `translate(0, ${(-Math.abs(Math.sin(t * 1.4)) * 9).toFixed(1)})`);
+    }
+    elLovedFace.setAttribute('opacity', isLoved ? '1' : '0');
+    elLovedHearts.setAttribute('opacity', isLoved ? (0.7 + 0.3 * Math.sin(t * 7)).toFixed(2) : '0');
+    if (isLoved) {
+      elLovedHearts.setAttribute('transform', `translate(0, ${(-Math.abs(Math.sin(t * 5)) * 10).toFixed(1)})`);
+    }
+    elDizzyFace.setAttribute('opacity', isDizzy ? '1' : '0');
+    if (isDizzy) {
+      const spin = ((t * 540) % 360).toFixed(1);
+      elSpiralL.style.transform = `rotate(${spin}deg)`;
+      elSpiralR.style.transform = `rotate(${-spin}deg)`;
+    }
+    elConfusedFace.setAttribute('opacity', isConfused ? '1' : '0');
+    elBufferingFace.setAttribute('opacity', isBuffering ? '1' : '0');
+    if (isBuffering) {
+      elBufferSpin.style.transform = `rotate(${((t * 360) % 360).toFixed(1)}deg)`;
+    }
     elChillNotes.setAttribute('opacity', isChill ? (0.65 + 0.35 * Math.sin(t * 4)).toFixed(2) : '0');
     if (isChill) {
       elChillNotes.setAttribute('transform', `translate(0, ${(Math.sin(t * 3.5) * 6).toFixed(1)})`);

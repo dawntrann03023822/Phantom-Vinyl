@@ -1,5 +1,6 @@
 // Persistent YouTube IFrame Player API Audio Engine
 import { playerState, getActiveTrack, nextTrack, updatePlaybackProgress } from './store.js';
+import { setMascotBuffering, triggerMascotReaction } from './kasumiMascot.js';
 
 let ytPlayer = null;
 let playerReady = false;
@@ -7,6 +8,7 @@ let loadedVideoId = '';
 let apiPromise = null;
 let pollTimer = null;
 let isScratchingAudio = false;
+let bufferTimer = null;
 
 function loadYouTubeIframeAPI() {
   if (apiPromise) return apiPromise;
@@ -51,11 +53,24 @@ export async function initYouTubeAudio() {
         syncAudioWithState();
       },
       onStateChange: (event) => {
+        if (bufferTimer) {
+          clearTimeout(bufferTimer);
+          bufferTimer = null;
+        }
+        if (event.data === YT.PlayerState.BUFFERING) {
+          bufferTimer = setTimeout(() => {
+            if (playerState.isPlaying) setMascotBuffering(true);
+          }, 650);
+        } else {
+          setMascotBuffering(false);
+        }
         if (event.data === YT.PlayerState.ENDED) {
           nextTrack();
         }
       },
       onError: () => {
+        setMascotBuffering(false);
+        triggerMascotReaction('confused', 3200);
         // If a specific YouTube embed is blocked by owner, try advancing gracefully after 1.5s
         if (playerState.isPlaying && playerState.activeAlbum?.tracks?.length > 1) {
           setTimeout(() => {

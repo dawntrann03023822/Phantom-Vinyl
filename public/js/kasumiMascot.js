@@ -38,6 +38,47 @@ const MOODS = {
       (t) => t ? `"Đừng tua qua <b>${t.title}</b> nha Senpai, nghe trọn vẹn đoạn kết mới thấy hết cái hồn của bài hát!"` : `"Âm thanh đĩa than làm mấy bài ballad càng thêm da diết."`,
     ],
   },
+  vibing: {
+    tag: 'MOOD: IN THE ZONE 🎧',
+    lines: [
+      (t) => t ? `"Đeo tai nghe vào rồi nè! Nhịp groove của <b>${t.title}</b> cuốn cực kỳ luôn Senpai 🎧"` : `"Nhịp này vừa khéo để lắc lư theo điệu nhạc đó!"`,
+      (t) => t ? `"<b>${t.title}</b> bắt tai ghê, Sumi đang bắt nhịp chuẩn từng phách luôn đây~"` : `"In the zone rồi Senpai ơi!"`,
+    ],
+  },
+  sleepy: {
+    tag: 'MOOD: ON HOLD ⏸️',
+    lines: [
+      (t) => t ? `"Ngáp... <b>${t.title}</b> đang tạm dừng rồi, Senpai đi pha nước hả? zZz..."` : `"Đợi Senpai bấm phát lại mà mắt Sumi muốn díp lại luôn nè... zZz"`,
+      () => `"Tạm nghỉ một chút cũng tốt đó Senpai... khi nào muốn nghe tiếp thì gọi mình nha ⏸️"`,
+    ],
+  },
+  loved: {
+    tag: 'MOOD: FAVORITED 💖',
+    lines: [
+      (t) => t ? `"Á! Senpai thích bài <b>${t.title}</b> hả? Lưu vào kệ là chuẩn gu rồi đó! 💖"` : `"Đã thả tim cất giữ cẩn thận vào bộ sưu tập cho Senpai rồi nha! 💖"`,
+      () => `"Yayy! Thêm một đĩa xịn vào gia tài Phantom Vinyl của Senpai nè! ♥"`,
+    ],
+  },
+  dizzy: {
+    tag: 'MOOD: SCRATCHING 💿',
+    lines: [
+      () => `"Oái oái!! Senpai chà đĩa nhanh quá Sumi chóng mặt luôn rồi nè @ @ 💿"`,
+      () => `"Woa woa~ Đĩa xoay vù vù như DJ chuyên nghiệp luôn á Senpai! @"`,
+    ],
+  },
+  confused: {
+    tag: 'MOOD: GLITCH ⚠️',
+    lines: [
+      () => `"Ủa? Bài này bị YouTube chặn nhúng hoặc chưa tìm thấy rồi Senpai ơi... thử bài khác nhé! ?"`,
+      () => `"Hả? Tín hiệu hơi trục trặc xíu, Senpai kiểm tra lại tên bài hoặc thử lại nha ⚠️"`,
+    ],
+  },
+  buffering: {
+    tag: 'MOOD: LOADING ⏳',
+    lines: [
+      (t) => t ? `"Suỵt... đang dò tín hiệu stream cho <b>${t.title}</b> nè, chờ xíu nha Senpai ⏳"` : `"Đang kéo luồng nhạc về mâm xoay, sắp xong rồi..."`,
+    ],
+  },
   searching: {
     tag: 'MOOD: SEARCHING 🔍',
     lines: [
@@ -75,13 +116,21 @@ function getTimeGreeting() {
 }
 
 let overrideMood = null;
+let reactionMood = null;
+let reactionTimer = null;
 let customToast = '';
 let isSearchingFlag = false;
+let isBufferingFlag = false;
+let isSleepyPaused = false;
+let pauseSleepyTimer = null;
+let wasPausedState = false;
 let bubbleMinimized = typeof window !== 'undefined' && window.innerWidth < 768;
 let rigInstance = null;
 let lastSpeechText = '';
 let lastTrackVideoId = '';
 let lastLineIdx = -1;
+let mascotRootRef = null;
+const MASCOT_POS_KEY = 'phantom_mascot_pos_v1';
 
 function pickLine(moodKey, track, album) {
   const pool = MOODS[moodKey]?.lines || MOODS.idle.lines;
@@ -104,40 +153,183 @@ function inferTrackMood(track) {
   if (/(rain|night|mask|chill|lofi|moon|blue|dream|feather|horizon|quiet|slow|coffee|breeze|alley|midnight|sidewalks|all i know|stargirl|reminder|chill|êm|đêm|chiều|mơ|jazz|piano|acoustic)/.test(text)) {
     return 'chill';
   }
+  // Groove / vibing R&B / Pop / Funk / City Pop keywords
+  if (/(groove|funk|pop|soul|r&b|rnb|disco|city|vibe|feel|love|kiss|sunday|magic|neon|electric|ride|smooth|baby|touch|take on me|blinding)/.test(text)) {
+    return 'vibing';
+  }
   // High-energy / hyped keywords
   if (/(starboy|party|monster|false alarm|rockin|take over|wake up|colors|surprise|rivers|idol|lucky|full moon|mass destruction|going down|dance|fire|run|burn|remix|beat)/.test(text)) {
     return 'hyped';
   }
-  if (track.mood && ['hyped', 'chill', 'emotional'].includes(track.mood)) {
+  if (track.mood && ['hyped', 'vibing', 'chill', 'emotional'].includes(track.mood)) {
     return track.mood;
   }
   // Deterministic fallback variety from title hash so tracks in any album have distinct moods
   let hash = 0;
   for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
-  const pool = ['hyped', 'chill', 'emotional'];
+  const pool = ['hyped', 'vibing', 'chill', 'emotional'];
   return pool[Math.abs(hash) % pool.length];
 }
 
 export function setMascotSearching(val) {
-  isSearchingFlag = val;
+  isSearchingFlag = Boolean(val);
+}
+
+export function setMascotBuffering(val) {
+  if (isBufferingFlag === Boolean(val)) return;
+  isBufferingFlag = Boolean(val);
+  if (mascotRootRef) renderKasumiMascot(mascotRootRef);
 }
 
 export function setMascotMessage(msg) {
   customToast = msg;
 }
 
+export function triggerMascotReaction(moodKey, durationMs = 2400, toastHtml = '') {
+  reactionMood = moodKey;
+  if (toastHtml) customToast = toastHtml;
+  if (reactionTimer) clearTimeout(reactionTimer);
+  reactionTimer = setTimeout(() => {
+    reactionMood = null;
+    if (toastHtml && customToast === toastHtml) customToast = '';
+    if (mascotRootRef) renderKasumiMascot(mascotRootRef);
+  }, durationMs);
+  if (mascotRootRef) renderKasumiMascot(mascotRootRef);
+}
+
 function cycleMood() {
   customToast = '';
-  const keys = ['hyped', 'chill', 'emotional', 'idle'];
+  reactionMood = null;
+  const keys = ['hyped', 'vibing', 'chill', 'emotional', 'idle'];
   const idx = keys.indexOf(overrideMood || 'hyped');
   overrideMood = keys[(idx + 1) % keys.length];
 }
 
+function applyMascotPosition(rootEl, x, y) {
+  const rect = rootEl.getBoundingClientRect();
+  const w = rect.width || 120;
+  const h = rect.height || 150;
+  const clampedX = Math.max(8, Math.min(window.innerWidth - w - 8, x));
+  const clampedY = Math.max(8, Math.min(window.innerHeight - h - 8, y));
+  rootEl.style.left = `${Math.round(clampedX)}px`;
+  rootEl.style.top = `${Math.round(clampedY)}px`;
+  rootEl.style.right = 'auto';
+  rootEl.style.bottom = 'auto';
+
+  // Flip speech bubble side if Sumi is on the left half of screen
+  const shell = rootEl.querySelector('#sumiMascotShell');
+  if (shell) {
+    const onLeft = clampedX + w / 2 < window.innerWidth * 0.45;
+    shell.classList.toggle('flex-row-reverse', onLeft);
+  }
+  return { x: clampedX, y: clampedY };
+}
+
+function enableMascotDragging(rootEl) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(MASCOT_POS_KEY) || 'null');
+    if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+      requestAnimationFrame(() => applyMascotPosition(rootEl, saved.x, saved.y));
+    }
+  } catch {
+    // ignore
+  }
+
+  window.addEventListener('resize', () => {
+    if (rootEl.style.left && rootEl.style.top) {
+      applyMascotPosition(rootEl, parseFloat(rootEl.style.left), parseFloat(rootEl.style.top));
+    }
+  });
+
+  const dragTarget = rootEl.querySelector('#btnMascotAvatar');
+  if (!dragTarget) return;
+  dragTarget.style.touchAction = 'none';
+  dragTarget.style.cursor = 'grab';
+
+  let dragging = false;
+  let moved = false;
+  let startX = 0;
+  let startY = 0;
+  let originLeft = 0;
+  let originTop = 0;
+
+  dragTarget.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    moved = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    const rect = rootEl.getBoundingClientRect();
+    originLeft = rect.left;
+    originTop = rect.top;
+    dragTarget.style.cursor = 'grabbing';
+    dragTarget.setPointerCapture(e.pointerId);
+  });
+
+  dragTarget.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (!moved && Math.hypot(dx, dy) >= 6) {
+      moved = true;
+    }
+    if (moved) {
+      applyMascotPosition(rootEl, originLeft + dx, originTop + dy);
+    }
+  });
+
+  const endDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    dragTarget.style.cursor = 'grab';
+    try {
+      dragTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    if (moved) {
+      rootEl.dataset.justDragged = '1';
+      setTimeout(() => {
+        delete rootEl.dataset.justDragged;
+      }, 60);
+      const pos = applyMascotPosition(rootEl, parseFloat(rootEl.style.left), parseFloat(rootEl.style.top));
+      try {
+        localStorage.setItem(MASCOT_POS_KEY, JSON.stringify(pos));
+      } catch {
+        // ignore
+      }
+    }
+  };
+  dragTarget.addEventListener('pointerup', endDrag);
+  dragTarget.addEventListener('pointercancel', endDrag);
+}
+
 export function renderKasumiMascot(rootEl) {
   if (!rootEl) return;
+  mascotRootRef = rootEl;
 
   const track = getActiveTrack();
   const album = playerState.activeAlbum;
+
+  // Pause -> Sleepy after 15 seconds on hold; wake up immediately when playing
+  const isPausedWithAlbum = Boolean(album) && !playerState.isPlaying;
+  if (isPausedWithAlbum && !wasPausedState) {
+    wasPausedState = true;
+    if (pauseSleepyTimer) clearTimeout(pauseSleepyTimer);
+    pauseSleepyTimer = setTimeout(() => {
+      if (playerState.activeAlbum && !playerState.isPlaying) {
+        isSleepyPaused = true;
+        renderKasumiMascot(rootEl);
+      }
+    }, 15000);
+  } else if (!isPausedWithAlbum) {
+    wasPausedState = false;
+    isSleepyPaused = false;
+    if (pauseSleepyTimer) {
+      clearTimeout(pauseSleepyTimer);
+      pauseSleepyTimer = null;
+    }
+  }
 
   // Reset manual mood override automatically whenever user switches to a different song!
   const curVid = track?.videoId || '';
@@ -150,7 +342,12 @@ export function renderKasumiMascot(rootEl) {
   const autoMood = track ? inferTrackMood(track) : album ? 'chill' : 'idle';
   const moodKey = isSearchingFlag
     ? 'searching'
-    : overrideMood || (track && playerState.isPlaying ? autoMood : album ? 'chill' : 'idle');
+    : reactionMood ||
+      (isBufferingFlag && playerState.isPlaying
+        ? 'buffering'
+        : isSleepyPaused
+        ? 'sleepy'
+        : overrideMood || (track && playerState.isPlaying ? autoMood : album ? 'chill' : 'idle'));
   const mood = MOODS[moodKey] || MOODS.idle;
   const speechHtml = customToast || pickLine(moodKey, track, album);
 
@@ -194,6 +391,7 @@ export function renderKasumiMascot(rootEl) {
     });
 
     avatarHost?.addEventListener('click', () => {
+      if (rootEl.dataset.justDragged) return;
       rigInstance?.triggerPoke();
       if (bubbleMinimized) {
         bubbleMinimized = false;
@@ -202,6 +400,8 @@ export function renderKasumiMascot(rootEl) {
       }
       renderKasumiMascot(rootEl);
     });
+
+    enableMascotDragging(rootEl);
 
     rootEl.querySelector('#btnMascotCycleMood')?.addEventListener('click', () => {
       rigInstance?.triggerPoke();
