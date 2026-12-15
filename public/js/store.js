@@ -65,6 +65,8 @@ export const playerState = {
   currentTime: 0,
   duration: 0,
   volume: 85,
+  isMuted: false,
+  playbackRate: 1.0,
   discMountTrigger: 0, // Increments whenever a disc is newly mounted onto platter
 };
 
@@ -336,6 +338,26 @@ export function updatePlaybackProgress(currentTime, duration) {
   playerState.currentTime = currentTime;
   if (duration > 0) playerState.duration = duration;
   emit('time');
+}
+
+export function setVolume(vol) {
+  const clamped = Math.max(0, Math.min(100, Math.round(vol)));
+  playerState.volume = clamped;
+  if (clamped > 0 && playerState.isMuted) {
+    playerState.isMuted = false;
+  }
+  emit('audio');
+}
+
+export function toggleMute() {
+  playerState.isMuted = !playerState.isMuted;
+  emit('audio');
+}
+
+export function setPlaybackRate(rate) {
+  const clamped = Math.max(0.75, Math.min(1.25, Math.round(rate * 100) / 100));
+  playerState.playbackRate = clamped;
+  emit('audio');
 }
 
 export function openShelfView() {

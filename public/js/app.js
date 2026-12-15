@@ -23,8 +23,8 @@ import {
   logoutAuthSession,
   SEED_VERSION,
 } from './store.js';
-import { initYouTubeAudio, syncAudioWithState, seekAudio } from './ytAudio.js';
-import { renderTurntable2D } from './turntable2d.js';
+import { initYouTubeAudio, syncAudioWithState, syncAudioSettings, seekAudio } from './ytAudio.js';
+import { renderTurntable2D, updateTurntableProgress } from './turntable2d.js';
 import { renderRadialShelf } from './radialShelf.js';
 import { renderCurvedTracklist } from './curvedTracklist.js';
 import { renderLyricsInto } from './lyricsPanel.js';
@@ -374,8 +374,13 @@ subscribe((scope) => {
   if (scope === 'time') {
     renderTimeBar();
     if (playerState.viewMode === 'player') {
+      updateTurntableProgress();
       renderLyricsInto([el.hoverLyricsRoot, el.pinnedLyricsRoot]);
     }
+    return;
+  }
+  if (scope === 'audio') {
+    syncAudioSettings();
     return;
   }
   // During the 500ms initial roll-out transition, skip heavy DOM rebuilds & YouTube iframe load so GPU animation stays 60fps!

@@ -75,3 +75,44 @@ export function playNeedleDropSfx() {
   tickGain.connect(ctx.destination);
   noise.start(tickStart);
 }
+
+let lastScratchSfxTime = 0;
+
+/**
+ * Plays a very short, tactile vinyl groove scrub sound when scratching the platter.
+ */
+export function playScratchTickSfx(speed = 1) {
+  const ctx = ensureContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  if (now - lastScratchSfxTime < 0.045) return;
+  lastScratchSfxTime = now;
+
+  const sampleRate = ctx.sampleRate;
+  const length = Math.floor(sampleRate * 0.038);
+  const buffer = ctx.createBuffer(1, length, sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    const env = Math.sin((i / length) * Math.PI);
+    data[i] = (Math.random() * 2 - 1) * 0.14 * env;
+  }
+
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  const freq = Math.min(2600, Math.max(700, 950 + Math.abs(speed) * 45));
+  filter.frequency.setValueAtTime(freq, now);
+  filter.Q.setValueAtTime(2.2, now);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.08, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+
+  src.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  src.start(now);
+}

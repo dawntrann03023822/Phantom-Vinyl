@@ -46,7 +46,7 @@ export async function initYouTubeAudio() {
     events: {
       onReady: () => {
         playerReady = true;
-        ytPlayer.setVolume(playerState.volume);
+        syncAudioSettings();
         syncAudioWithState();
       },
       onStateChange: (event) => {
@@ -79,8 +79,39 @@ export async function initYouTubeAudio() {
   }
 }
 
+export function syncAudioSettings() {
+  if (!playerReady || !ytPlayer) return;
+  try {
+    if (playerState.isMuted) {
+      ytPlayer.mute?.();
+    } else {
+      ytPlayer.unMute?.();
+      ytPlayer.setVolume?.(playerState.volume);
+    }
+    const rate = playerState.playbackRate || 1.0;
+    const avail = ytPlayer.getAvailablePlaybackRates?.();
+    if (Array.isArray(avail) && avail.length > 0) {
+      let best = avail[0];
+      let bestDiff = Math.abs(avail[0] - rate);
+      for (const r of avail) {
+        const d = Math.abs(r - rate);
+        if (d < bestDiff) {
+          best = r;
+          bestDiff = d;
+        }
+      }
+      ytPlayer.setPlaybackRate?.(best);
+    } else {
+      ytPlayer.setPlaybackRate?.(rate);
+    }
+  } catch {
+    // ignore transient settings errors
+  }
+}
+
 export function syncAudioWithState() {
   if (!playerReady || !ytPlayer) return;
+  syncAudioSettings();
   const track = getActiveTrack();
   if (!track?.videoId) return;
 
@@ -120,11 +151,26 @@ export function unlockYouTubeForMobile(videoId) {
   }
 }
 
-export function seekAudio(seconds) {
+export function seekAudio(seconds, allowSeekAhead = true) {
   if (!playerReady || !ytPlayer) return;
   try {
-    ytPlayer.seekTo(seconds, true);
-    updatePlaybackProgress(seconds, playerState.duration);
+    const dur = playerState.duration || ytPlayer.getDuration?.() || 0;
+    const clamped = dur > 0 ? Math.max(0, Math.min(dur, seconds)) : Math.max(0, seconds);
+    ytPlayer.seekTo(clamped, allowSeekAhead);
+    updatePlaybackProgress(clamped, dur);
+  } catch {
+    // ignore
+  }
+}
+
+export function setScratchPause(paused) {
+  if (!playerReady || !ytPlayer) return;
+  try {
+    if (paused) {
+      ytPlayer.pauseVideo?.();
+    } else if (playerState.isPlaying) {
+      ytPlayer.playVideo?.();
+    }
   } catch {
     // ignore
   }

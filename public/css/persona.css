@@ -654,27 +654,14 @@ input[type='range'] {
   filter: hue-rotate(28deg) saturate(0.88) brightness(0.96);
 }
 
-/* 2D Spinning Vinyl Record */
-@keyframes vinyl2dSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes vinyl2dDropIn {
-  0% { transform: scale(1.22) translateY(-28px) rotate(-40deg); opacity: 0.4; }
-  65% { transform: scale(0.98) translateY(3px) rotate(12deg); opacity: 1; }
-  100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
-}
-
+/* 2D Spinning Vinyl Record (rotation driven at 60fps by rAF for seamless scratch/scrub) */
 .vinyl-2d-disc {
-  animation: vinyl2dSpin 3.6s linear infinite;
-  animation-play-state: paused;
+  will-change: transform;
+  touch-action: none;
+  cursor: grab;
 }
-.vinyl-2d-disc.is-spinning {
-  animation-play-state: running;
-}
-.vinyl-2d-disc.vinyl-2d-drop {
-  animation: vinyl2dDropIn 0.55s cubic-bezier(0.22, 1, 0.36, 1), vinyl2dSpin 3.6s linear 0.55s infinite;
+.vinyl-2d-disc.is-scratching {
+  cursor: grabbing;
 }
 
 .vinyl-2d-black {
@@ -695,6 +682,10 @@ input[type='range'] {
 
 /* 1:1 SVG Tonearm Smooth Pivot */
 .tonearm-2d-svg-pivot {
-  transition: transform 0.72s cubic-bezier(0.34, 1.45, 0.64, 1);
+  transition: transform 0.72s cubic-bezier(0.34, 1.45, 0.64, 1), filter 0.2s ease;
+}
+.tonearm-2d-svg-pivot.tonearm-dragging {
+  transition: none !important;
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.75));
 }
 
