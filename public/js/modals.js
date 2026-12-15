@@ -223,30 +223,83 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
     }
   }
 
-  function p5RansomBwTitle(text) {
-    const rots = [-4, 3, -2, 4, -3, 2, -5, 3];
-    let idx = 0;
-    return [...text]
-      .map((ch) => {
-        if (ch === ' ') return '<span class="p5-rc-sp"></span>';
-        const isW = idx % 3 === 1;
-        const rot = rots[idx % rots.length];
-        const dy = idx % 2 === 0 ? -1 : 1;
-        idx++;
-        return `<span class="p5-rc ${isW ? 'p5-rc-w' : 'p5-rc-b'}" style="transform: rotate(${rot}deg) translateY(${dy}px);">${escapeHtml(ch)}</span>`;
+  function p5HeaderSvg() {
+    // 1:1 Persona 5 Royal Comic Cutout Header matching the reference:
+    // Heavy upright white letters with thick black outline + select white cutout cards (NG, T, B, M, S, CH)
+    // + diagonal crimson/white/black slash ribbons + double-outlined starbursts!
+    const tokens = [
+      { t: 'ĐỒ', x: 54, y: 66, card: false, rot: -4, size: 31 },
+      { t: 'NG', x: 109, y: 63, card: true, w: 45, h: 35, rot: 4, size: 28 },
+      { t: 'BỘ', x: 168, y: 62, card: false, rot: -3, size: 32 },
+      { t: 'YOU', x: 238, y: 58, card: false, rot: -2, size: 30 },
+      { t: 'T', x: 289, y: 55, card: true, w: 24, h: 34, rot: 5, size: 28 },
+      { t: 'U', x: 314, y: 56, card: false, rot: -4, size: 30 },
+      { t: 'B', x: 339, y: 54, card: true, w: 25, h: 34, rot: -3, size: 28 },
+      { t: 'E', x: 363, y: 55, card: false, rot: 3, size: 30 },
+      { t: 'M', x: 404, y: 51, card: true, w: 30, h: 36, rot: -5, size: 29 },
+      { t: 'U', x: 432, y: 52, card: false, rot: 2, size: 30 },
+      { t: 'S', x: 456, y: 50, card: true, w: 24, h: 34, rot: 4, size: 28 },
+      { t: 'IC', x: 486, y: 50, card: false, rot: -3, size: 30 },
+      { t: '(2', x: 526, y: 47, card: false, rot: -2, size: 29 },
+      { t: 'CH', x: 565, y: 45, card: true, w: 43, h: 35, rot: 4, size: 27 },
+      { t: 'IỀU)', x: 618, y: 44, card: false, rot: -2, size: 29 },
+    ];
+
+    const lettersSvg = tokens
+      .map((tk) => {
+        if (tk.card) {
+          return `
+            <g transform="translate(${tk.x}, ${tk.y}) rotate(${tk.rot})">
+              <rect x="${-tk.w / 2}" y="${-tk.h + 7}" width="${tk.w}" height="${tk.h}" fill="#ffffff" stroke="#050507" stroke-width="4.5" stroke-linejoin="round" />
+              <text x="0" y="0" text-anchor="middle" font-family="'Be Vietnam Pro','Montserrat','Arial Black',sans-serif" font-weight="900" font-size="${tk.size}" fill="#050507">${tk.t}</text>
+            </g>
+          `;
+        }
+        return `
+          <g transform="translate(${tk.x}, ${tk.y}) rotate(${tk.rot})">
+            <text x="0" y="0" text-anchor="middle" font-family="'Be Vietnam Pro','Montserrat','Arial Black',sans-serif" font-weight="900" font-size="${tk.size}" fill="#ffffff" stroke="#050507" stroke-width="9" stroke-linejoin="round" paint-order="stroke fill">${tk.t}</text>
+          </g>
+        `;
       })
       .join('');
+
+    return `
+      <svg viewBox="0 0 676 102" class="w-full h-auto overflow-visible select-none drop-shadow-[4px_5px_0_#000]">
+        <!-- Diagonal Crimson, Black & White Persona 5 Slash Ribbons -->
+        <polygon points="0,78 655,2 670,22 6,96" fill="#e60012" />
+        <polygon points="10,88 662,14 674,40 16,100" fill="#050507" />
+        <polygon points="18,84 656,16 660,28 22,94" fill="#ffffff" />
+
+        <!-- Left Big Double-Outlined Starburst -->
+        <g transform="translate(34, 62) rotate(-14)">
+          <polygon points="0,-34 9,-11 33,-10 14,5 21,29 0,15 -21,29 -14,5 -33,-10 -9,-11" fill="#050507" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" />
+          <polygon points="0,-21 5,-7 20,-6 9,3 13,17 0,9 -13,17 -9,3 -20,-6 -5,-7" fill="none" stroke="#ffffff" stroke-width="2" />
+        </g>
+        <!-- Small Top-Left Accent Star -->
+        <g transform="translate(122, 22) rotate(12)">
+          <polygon points="0,-16 4,-5 16,-5 7,2 10,14 0,7 -10,14 -7,2 -16,-5 -4,-5" fill="#050507" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+        </g>
+        <!-- Right Double-Outlined Starburst -->
+        <g transform="translate(648, 36) rotate(16)">
+          <polygon points="0,-28 8,-9 28,-8 12,4 18,24 0,12 -18,24 -12,4 -28,-8 -8,-9" fill="#050507" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+          <polygon points="0,-16 4,-5 16,-5 7,2 10,14 0,7 -10,14 -7,2 -16,-5 -4,-5" fill="none" stroke="#ffffff" stroke-width="2" />
+        </g>
+
+        <!-- Cutout Letters -->
+        ${lettersSvg}
+      </svg>
+    `;
   }
 
   function renderModal(feedbackHtml = '') {
     modalsRoot.innerHTML = `
       <div class="fixed inset-0 z-50 p5-yt-modal-backdrop flex items-center justify-center p-2.5 sm:p-5">
-        <div class="p5-modal-scroll relative max-w-xl w-full max-h-[92vh] overflow-y-auto overflow-x-hidden py-3 px-2 sm:px-3">
+        <div class="p5-modal-scroll relative max-w-2xl w-full max-h-[92vh] overflow-y-auto overflow-x-hidden py-4 px-2 sm:px-4">
           <!-- Top-Right Starburst CLOSE Button -->
           <button
             id="closeSaveModal"
             title="Đóng"
-            class="p5-close-star-btn absolute -top-1 right-0 z-30 flex flex-col items-center focus:outline-none cursor-pointer"
+            class="p5-close-star-btn absolute top-1 right-1 z-30 flex flex-col items-center focus:outline-none cursor-pointer"
           >
             <svg viewBox="0 0 84 84" class="w-14 h-14 sm:w-16 sm:h-16 drop-shadow-[4px_4px_0_#000]">
               <polygon points="42,3 53,27 79,25 59,43 70,69 44,55 21,72 28,46 5,30 31,28" fill="#09090b" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" />
@@ -256,14 +309,10 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
             <span class="-mt-4 ml-5 bg-[#09090b] text-white font-display-p5 text-[11px] tracking-widest px-1.5 py-0.5 border-2 border-white rotate-[-10deg] shadow-[2px_2px_0_#000]">CLOSE</span>
           </button>
 
-          <div class="p5-yt-modal-stage p-2 sm:p-4 pt-4 sm:pt-5">
-            <!-- Floating Persona 5 B&W Ransom-Note Header Banner -->
-            <div class="pr-14 mb-3.5">
-              <div class="p5-yt-header-shards flex items-center gap-1.5 overflow-hidden">
-                <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0 drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
-                <div class="p5-ransom-line overflow-hidden">${p5RansomBwTitle('ĐỒNG BỘ YOUTUBE MUSIC (2 CHIỀU)')}</div>
-                <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0 hidden sm:block drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
-              </div>
+          <div class="p5-yt-modal-stage p-2 sm:p-4 pt-3 sm:pt-4">
+            <!-- 1:1 Persona 5 Royal Cutout Comic SVG Header -->
+            <div class="pr-14 mb-2">
+              ${p5HeaderSvg()}
             </div>
 
             <!-- Main Skewed Tabs -->

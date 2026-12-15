@@ -701,52 +701,7 @@ input[type='range'] {
 .p5-yt-modal-stage {
   position: relative;
   background: transparent;
-  transform: rotate(-3.2deg);
-}
-
-/* Diagonal red & black shards behind the floating header */
-.p5-yt-header-shards {
-  position: relative;
-  padding: 10px 16px;
-  background: linear-gradient(108deg, #e60012 0%, #e60012 38%, #09090b 38.4%, #09090b 100%);
-  clip-path: polygon(0% 18%, 98% 0%, 100% 86%, 2% 100%);
-  box-shadow: 7px 7px 0 #000000;
-}
-
-/* Authentic Persona 5 B&W Ransom-Note Title (single line, black & white only, varied angles!) */
-.p5-ransom-line {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  gap: 1.5px;
-}
-.p5-rc {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Anton', 'Bangers', Impact, sans-serif;
-  font-style: italic;
-  text-transform: uppercase;
-  line-height: 0.95;
-  padding: 2px 3.5px;
-  font-size: clamp(14px, 2.5vw, 22px);
-}
-.p5-rc-b {
-  background: #09090b;
-  color: #ffffff;
-  border: 1.5px solid #ffffff;
-  box-shadow: 2px 2px 0 #000000;
-}
-.p5-rc-w {
-  background: #ffffff;
-  color: #09090b;
-  border: 1.5px solid #09090b;
-  box-shadow: 2px 2px 0 #000000;
-}
-.p5-rc-sp {
-  width: 6px;
-  display: inline-block;
+  transform: rotate(-4deg);
 }
 
 .p5-modal-scroll {
