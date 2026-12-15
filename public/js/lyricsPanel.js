@@ -1,4 +1,5 @@
 import { playerState, getActiveTrack } from './store.js';
+import { seekAudio } from './ytAudio.js';
 
 function escapeHtml(str = '') {
   return String(str)
@@ -20,7 +21,16 @@ export async function fetchLyricsForTrack(track, onUpdate) {
 
   activeFetchId = vid;
   try {
-    const res = await fetch(`/api/lyrics/${encodeURIComponent(vid)}`);
+    const params = new URLSearchParams();
+    const title = track?.title || '';
+    const artist = track?.artist || playerState.activeAlbum?.artist || '';
+    const duration = Math.round(playerState.duration || track?.durationSec || 0);
+    if (title) params.set('title', title);
+    if (artist) params.set('artist', artist);
+    if (duration > 0) params.set('duration', String(duration));
+
+    const qs = params.toString();
+    const res = await fetch(`/api/lyrics/${encodeURIComponent(vid)}${qs ? `?${qs}` : ''}`);
     const data = await res.json();
     lyricsCache.set(vid, {
       lyrics: data.lyrics || '',
@@ -66,18 +76,23 @@ export function renderLyricsInto(containers) {
       bodyHtml = `
         <div class="py-12 text-center space-y-2">
           <div class="inline-block w-6 h-6 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin"></div>
-          <div class="text-xs font-mono text-zinc-400">Đang tải lời bài hát từ YouTube Music...</div>
+          <div class="text-xs font-mono text-zinc-400">Đang tải lời bài hát đồng bộ...</div>
         </div>
       `;
     } else if (entry.timed.length > 0) {
       bodyHtml = `
-        <div class="lyrics-scroll-box space-y-2.5 pr-2">
+        <div class="lyrics-scroll-box space-y-2 pr-2 py-4">
           ${entry.timed
             .map(
               (line, i) => `
-              <div data-lyric-idx="${i}" class="lyric-line text-sm sm:text-base leading-relaxed transition-all duration-300 text-zinc-400">
+              <button
+                type="button"
+                data-lyric-idx="${i}"
+                data-start-ms="${line.startMs}"
+                class="lyric-line w-full text-left block cursor-pointer text-sm sm:text-base leading-relaxed transition-all duration-200 text-zinc-400 hover:text-zinc-200 pl-2 border-l-4 border-transparent py-1 rounded-r-xs"
+              >
                 ${escapeHtml(line.text)}
-              </div>
+              </button>
             `
             )
             .join('')}
@@ -100,7 +115,7 @@ export function renderLyricsInto(containers) {
       bodyHtml = `
         <div class="py-10 text-center space-y-2">
           <div class="font-display-p5 text-lg text-zinc-300">CHƯA CÓ LỜI BÀI HÁT</div>
-          <p class="text-xs text-zinc-400">YouTube Music chưa cung cấp lyrics cho bản thu "${escapeHtml(track.title)}".</p>
+          <p class="text-xs text-zinc-400">Chưa tìm thấy lyrics cho bản thu "${escapeHtml(track.title)}".</p>
         </div>
       `;
     }
@@ -124,14 +139,22 @@ export function renderLyricsInto(containers) {
         </div>
 
         <div class="pt-2 border-t border-white/10 text-[10px] font-mono text-zinc-500 flex items-center justify-between shrink-0">
-          <span>${escapeHtml(entry?.source || 'YouTube Music Lyrics')}</span>
-          <span class="text-[var(--accent)] font-bold">${entry?.timed?.length ? 'SYNCED LYRICS' : 'LYRICS'}</span>
+          <span>${escapeHtml(entry?.source || 'Lyrics')}</span>
+          <span class="text-[var(--accent)] font-bold">${entry?.timed?.length ? 'SYNCED LYRICS • BẤM ĐỂ TUA' : 'LYRICS'}</span>
         </div>
       </div>
     `;
 
     targets.forEach((el) => {
       el.innerHTML = markup;
+      el.querySelectorAll('[data-start-ms]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const startMs = Number(btn.getAttribute('data-start-ms'));
+          if (Number.isFinite(startMs)) {
+            seekAudio(startMs / 1000);
+          }
+        });
+      });
     });
   }
 
@@ -146,21 +169,45 @@ export function renderLyricsInto(containers) {
     if (activeIdx !== lastActiveTimedIdx) {
       lastActiveTimedIdx = activeIdx;
       targets.forEach((el) => {
+        const scrollHost = el.querySelector('.lyrics-scroll-host');
+        let activeNode = null;
         el.querySelectorAll('[data-lyric-idx]').forEach((node) => {
           const i = Number(node.getAttribute('data-lyric-idx'));
           const isCur = i === activeIdx;
+          const isPast = activeIdx >= 0 && i < activeIdx;
+
           node.classList.toggle('text-white', isCur);
           node.classList.toggle('font-black', isCur);
-          node.classList.toggle('scale-[1.03]', isCur);
-          node.classList.toggle('text-[var(--accent)]', false);
-          node.classList.toggle('text-zinc-400', !isCur);
+          node.classList.toggle('text-base', isCur);
+          node.classList.toggle('sm:text-lg', isCur);
+          node.classList.toggle('pl-3', isCur);
+          node.classList.toggle('border-[var(--accent)]', isCur);
+          node.classList.toggle('bg-[var(--accent)]/15', isCur);
+          node.classList.toggle('py-1.5', isCur);
+
+          node.classList.toggle('pl-2', !isCur);
+          node.classList.toggle('border-transparent', !isCur);
+          node.classList.toggle('py-1', !isCur);
+          node.classList.toggle('text-zinc-500', isPast);
+          node.classList.toggle('text-zinc-400', !isCur && !isPast);
+
           if (isCur) {
             node.style.textShadow = '2px 2px 0 #e60012';
-            node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            activeNode = node;
           } else {
             node.style.textShadow = 'none';
           }
         });
+
+        // Smooth-center inside the lyrics box itself (never hijack outer page scroll)
+        if (activeNode && scrollHost && scrollHost.clientHeight > 0) {
+          const targetTop =
+            activeNode.offsetTop - scrollHost.offsetTop - scrollHost.clientHeight / 2 + activeNode.clientHeight / 2;
+          scrollHost.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: 'smooth',
+          });
+        }
       });
     }
   }

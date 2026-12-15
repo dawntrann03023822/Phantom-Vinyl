@@ -75,7 +75,7 @@ export async function initYouTubeAudio() {
       } catch {
         // ignore player not ready
       }
-    }, 500);
+    }, 200);
   }
 }
 

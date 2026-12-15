@@ -95,8 +95,11 @@ export async function onRequest(context) {
 
   if (pathname.startsWith('/api/lyrics/') && request.method === 'GET') {
     const videoId = decodeURIComponent(pathname.slice('/api/lyrics/'.length));
+    const title = url.searchParams.get('title') || '';
+    const artist = url.searchParams.get('artist') || '';
+    const durationSec = Number(url.searchParams.get('duration') || 0);
     try {
-      const data = await getLyrics(videoId);
+      const data = await getLyrics(videoId, { title, artist, durationSec });
       return jsonResponse(data);
     } catch (err) {
       return jsonResponse({ ok: false, lyrics: '', timed: [], error: err.message });

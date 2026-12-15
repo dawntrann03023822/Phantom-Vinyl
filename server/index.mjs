@@ -149,8 +149,11 @@ async function handleApi(req, res, urlObj) {
 
   if (pathname.startsWith('/api/lyrics/') && req.method === 'GET') {
     const videoId = decodeURIComponent(pathname.slice('/api/lyrics/'.length));
+    const title = urlObj.searchParams.get('title') || '';
+    const artist = urlObj.searchParams.get('artist') || '';
+    const durationSec = Number(urlObj.searchParams.get('duration') || 0);
     try {
-      const data = await getLyrics(videoId);
+      const data = await getLyrics(videoId, { title, artist, durationSec });
       return sendJson(res, 200, data);
     } catch (err) {
       return sendJson(res, 200, { ok: false, lyrics: '', timed: [], error: err.message });

@@ -387,21 +387,108 @@ export async function getRelatedTracks(videoId) {
   return sliced;
 }
 
+function parseLrc(lrcText = '') {
+  const lines = [];
+  for (const rawLine of lrcText.split(/\r?\n/)) {
+    const matches = [...rawLine.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
+    if (matches.length === 0) continue;
+    const text = rawLine.replace(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g, '').trim();
+    if (!text) continue;
+    for (const m of matches) {
+      const min = Number(m[1]);
+      const sec = Number(m[2]);
+      const frac = m[3] ? Number(m[3].padEnd(3, '0')) : 0;
+      lines.push({ text, startMs: min * 60000 + sec * 1000 + frac });
+    }
+  }
+  lines.sort((a, b) => a.startMs - b.startMs);
+  return lines;
+}
+
+function cleanTrackTitle(title = '') {
+  return title
+    .replace(/\((?:feat\.?|ft\.?|official|video|audio|lyric|remaster|cùng với)[^)]*\)/gi, '')
+    .replace(/\[[^\]]*\]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchLrcLibSynced(title, artist, durationSec = 0) {
+  const cleanTitle = cleanTrackTitle(title);
+  if (!cleanTitle) return null;
+  const cleanArtist = (artist || '').split(/[·,&•]/)[0].trim();
+
+  const trySearch = async (params) => {
+    const qs = new URLSearchParams(params).toString();
+    const res = await fetch(`https://lrclib.net/api/search?${qs}`, {
+      headers: { 'User-Agent': 'PhantomVinyl/1.0 (https://github.com/dawntrann03023822/Phantom-Vinyl)' },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return [];
+    const list = await res.json();
+    return Array.isArray(list) ? list : [];
+  };
+
+  let candidates = [];
+  if (cleanArtist) {
+    candidates = await trySearch({ track_name: cleanTitle, artist_name: cleanArtist });
+  }
+  if (candidates.length === 0) {
+    candidates = await trySearch({ q: `${cleanTitle} ${cleanArtist}`.trim() });
+  }
+
+  // Prefer entries that actually have syncedLyrics, closest to durationSec if provided
+  const withSynced = candidates.filter((c) => typeof c.syncedLyrics === 'string' && c.syncedLyrics.trim().length > 0);
+  if (withSynced.length > 0) {
+    withSynced.sort((a, b) => {
+      if (!durationSec) return 0;
+      return Math.abs((a.duration || 0) - durationSec) - Math.abs((b.duration || 0) - durationSec);
+    });
+    const best = withSynced[0];
+    const timed = parseLrc(best.syncedLyrics);
+    if (timed.length > 0) {
+      return {
+        ok: true,
+        lyrics: best.plainLyrics || timed.map((l) => l.text).join('\n'),
+        source: 'Synced Lyrics · LRCLIB',
+        timed,
+      };
+    }
+  }
+  return null;
+}
+
 /**
- * Fetch song lyrics from YouTube Music Innertube (/next -> Lyrics tab browseId -> /browse).
+ * Fetch song lyrics: prioritizes real timestamped Synced Lyrics (LRCLIB),
+ * then falls back to YouTube Music Innertube (/next -> Lyrics tab -> /browse).
  */
-export async function getLyrics(videoId) {
-  if (!videoId) return { ok: false, lyrics: '', source: '' };
-  const cacheKey = `lyrics:${videoId}`;
+export async function getLyrics(videoId, { title = '', artist = '', durationSec = 0 } = {}) {
+  if (!videoId && !title) return { ok: false, lyrics: '', source: '', timed: [] };
+  const cacheKey = `lyrics:${videoId}:${title.toLowerCase()}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
+  // 1. Try LRCLIB for real millisecond-synced karaoke lyrics!
+  if (title) {
+    try {
+      const synced = await fetchLrcLibSynced(title, artist, durationSec);
+      if (synced) {
+        setCached(cacheKey, synced);
+        return synced;
+      }
+    } catch {
+      // fall through to YouTube Music Innertube
+    }
+  }
+
+  // 2. Fallback to YouTube Music Innertube
+  if (!videoId) return { ok: true, lyrics: '', source: '', timed: [] };
   const nextData = await innertubePost('next', { videoId, isAudioOnly: true });
   const tabs = findAllRenderers(nextData, 'tabRenderer');
   const lyricsTab = tabs.find((t) => {
     const bid = t?.endpoint?.browseEndpoint?.browseId || '';
-    const title = (t?.title || '').toLowerCase();
-    return bid.startsWith('MPLYt_') || title.includes('lyrics') || title.includes('lời');
+    const tabTitle = (t?.title || '').toLowerCase();
+    return bid.startsWith('MPLYt_') || tabTitle.includes('lyrics') || tabTitle.includes('lời');
   });
 
   const browseId = lyricsTab?.endpoint?.browseEndpoint?.browseId;
@@ -413,7 +500,6 @@ export async function getLyrics(videoId) {
 
   const browseData = await innertubePost('browse', { browseId });
 
-  // 1. Check for synced/timed lyrics (musicTimedLyricsRenderer)
   const timedRenderers = findAllRenderers(browseData, 'musicTimedLyricsRenderer');
   if (timedRenderers.length > 0 && Array.isArray(timedRenderers[0].timedLyricsData)) {
     const timed = timedRenderers[0].timedLyricsData
@@ -434,7 +520,6 @@ export async function getLyrics(videoId) {
     return res;
   }
 
-  // 2. Standard plain lyrics (musicDescriptionShelfRenderer)
   const shelves = findAllRenderers(browseData, 'musicDescriptionShelfRenderer');
   const shelf = shelves[0];
   const lyrics = extractRunsText(shelf?.description?.runs);
