@@ -361,8 +361,8 @@ function wireDeckInteractions(mountEl) {
 
     const updatePitchFromClientY = (clientY) => {
       const rect = svgEl.getBoundingClientRect();
-      // Fader center is y=496 in 768, travel is +/-72 in 768
-      const centerY = rect.top + (496 / 768) * rect.height;
+      // Fader center is y=500 in 768, travel is +/-72 in 768
+      const centerY = rect.top + (500 / 768) * rect.height;
       const travelPx = (PITCH_TRAVEL_PX / 768) * rect.height;
       const norm = clamp((centerY - clientY) / travelPx, -1, 1); // +1 top (1.25x), -1 bottom (0.75x)
       let rate = 1.0 + norm * (PITCH_MAX - 1.0);
@@ -507,23 +507,42 @@ export function renderTurntable2D(mountEl) {
 
         <!-- LAYER 3: 1:1 Coordinate-Aligned Interactive SVG (Tonearm + Star Volume Knob + Pitch Fader) -->
         <svg id="deck2dOverlaySvg" viewBox="0 0 1024 768" class="absolute inset-0 w-full h-full z-20 pointer-events-none">
-          <!-- 3A. Movable Right Vertical Pitch Fader (aligned 1:1 inside artwork's right fader track) -->
-          <g id="pitch2dHit" transform="translate(826, 496) rotate(2.2)" style="pointer-events: auto; cursor: ns-resize; touch-action: none;">
+          <!-- 3A. Movable Right Vertical Pitch Fader (aligned 1:1 over artwork's right fader track: center 833, 500, angle -2.6deg) -->
+          <defs>
+            <linearGradient id="p5FaderSlotGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#8f0915" />
+              <stop offset="30%" stop-color="#d61326" />
+              <stop offset="75%" stop-color="#dc1428" />
+              <stop offset="100%" stop-color="#9b0b18" />
+            </linearGradient>
+            <linearGradient id="p5FaderCapGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="45%" stop-color="#d4d4d8" />
+              <stop offset="100%" stop-color="#71717a" />
+            </linearGradient>
+          </defs>
+          <g id="pitch2dHit" transform="translate(833, 500) rotate(-2.6)" style="pointer-events: auto; cursor: ns-resize; touch-action: none;">
             <title>Kéo lên/xuống để chỉnh tốc độ (0.75x - 1.25x, double-click = 1.0x)</title>
             <!-- Invisible wider hit target for easy dragging -->
-            <rect x="-26" y="-94" width="52" height="188" fill="transparent" />
-            <!-- Narrow borderless red slot fill (hides baked cap without covering artwork's white frame/ticks) -->
-            <rect x="-12" y="-84" width="24" height="168" rx="2" fill="#dc1428" />
-            <!-- Center dark groove -->
-            <rect x="-3.5" y="-78" width="7" height="156" rx="3" fill="#050507" />
+            <rect x="-26" y="-96" width="52" height="192" fill="transparent" />
+            <!-- Shaded crimson inner slot matching artwork's red fader track (hides baked cap cleanly) -->
+            <rect x="-11" y="-86" width="22" height="172" rx="2" fill="url(#p5FaderSlotGrad)" />
+            <!-- Recessed dark center groove with subtle highlight edge -->
+            <rect x="-3.5" y="-79" width="7" height="158" rx="3" fill="#050507" />
+            <line x1="3.5" y1="-76" x2="3.5" y2="76" stroke="#ff5c6c" stroke-width="1" opacity="0.45" />
             <!-- 1.0x center detent ticks -->
-            <line x1="-11" y1="0" x2="-5" y2="0" stroke="#ffffff" stroke-width="2" />
-            <line x1="5" y1="0" x2="11" y2="0" stroke="#ffffff" stroke-width="2" />
-            <!-- Movable Metallic Persona Slider Cap -->
+            <line x1="-10" y1="0" x2="-5" y2="0" stroke="#ffffff" stroke-width="2" opacity="0.85" />
+            <line x1="5" y1="0" x2="10" y2="0" stroke="#ffffff" stroke-width="2" opacity="0.85" />
+            <!-- Persona 5 Royal 3D Comic-Ink Metallic Slider Cap -->
             <g id="pitch2dCap" transform="translate(0, 0)">
-              <rect x="-17" y="-11" width="34" height="22" rx="3" fill="#d4d4d8" stroke="#050507" stroke-width="3.5" />
-              <rect x="-13" y="-7.5" width="26" height="5.5" fill="#ffffff" />
-              <line x1="-15" y1="0" x2="15" y2="0" stroke="#050507" stroke-width="3" />
+              <!-- Drop shadow below cap -->
+              <polygon points="-16,13 18,13 15,19 -19,19" fill="#050507" opacity="0.55" />
+              <!-- Beveled metallic cap body -->
+              <polygon points="-17,-11 17,-11 19,11 -15,11" fill="url(#p5FaderCapGrad)" stroke="#050507" stroke-width="3.5" stroke-linejoin="round" />
+              <!-- Crisp anime specular highlight -->
+              <polygon points="-14,-8 14,-8 14,-3 -13,-3" fill="#ffffff" />
+              <!-- Center tactile grip groove -->
+              <line x1="-14" y1="0" x2="16" y2="0" stroke="#050507" stroke-width="3" />
             </g>
           </g>
 
