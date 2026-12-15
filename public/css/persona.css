@@ -706,37 +706,43 @@ input[type='range'] {
   box-shadow: 12px 14px 0 #000000, -6px -6px 0 rgba(230, 0, 18, 0.85);
 }
 
-.p5-ransom-word {
+.p5-title-banner {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
+  background: #09090b;
+  padding: 6px 18px;
+  transform: skewX(-8deg) rotate(-1.5deg);
+  box-shadow: 5px 5px 0 #e60012, 0 0 0 2.5px #ffffff;
 }
-.p5-ransom-ch {
-  display: inline-block;
+.p5-title-text {
   font-family: 'Anton', 'Bangers', Impact, sans-serif;
-  line-height: 1;
-  padding: 2px 4px;
   font-style: italic;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 2.5px 2.5px 0 #000000, -1px -1px 0 #000000;
+  white-space: nowrap;
 }
-.p5-ransom-ch.is-w {
+.p5-title-pill {
+  display: inline-block;
   background: #ffffff;
   color: #09090b;
-  transform: rotate(-3deg);
-  box-shadow: 2px 2px 0 #000000;
-}
-.p5-ransom-ch.is-b {
-  background: #09090b;
-  color: #ffffff;
-  transform: rotate(2.5deg);
+  padding: 1px 7px;
+  margin-left: 4px;
+  text-shadow: none;
   box-shadow: 2px 2px 0 #e60012;
 }
-.p5-ransom-ch.is-r {
-  background: #e60012;
-  color: #ffffff;
-  transform: rotate(-2deg);
-  box-shadow: 2px 2px 0 #000000;
+
+.p5-modal-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.p5-modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.p5-modal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(230, 0, 18, 0.75);
+  border-radius: 3px;
 }
 
 .p5-skew-card {

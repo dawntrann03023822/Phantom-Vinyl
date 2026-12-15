@@ -223,32 +223,15 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
     }
   }
 
-  function p5RansomTitle(text) {
-    const styles = ['is-w', 'is-b', 'is-w', 'is-r', 'is-b', 'is-w'];
-    let idx = 0;
-    return text
-      .split(' ')
-      .map(
-        (word) =>
-          `<span class="inline-flex items-center gap-0.5 mr-1.5">${[...word]
-            .map((ch) => {
-              const cls = styles[idx++ % styles.length];
-              return `<span class="p5-ransom-ch ${cls} text-base sm:text-xl">${escapeHtml(ch)}</span>`;
-            })
-            .join('')}</span>`
-      )
-      .join('');
-  }
-
   function renderModal(feedbackHtml = '') {
     modalsRoot.innerHTML = `
       <div class="fixed inset-0 z-50 p5-yt-modal-backdrop flex items-center justify-center p-2.5 sm:p-5">
-        <div class="relative max-w-xl w-full max-h-[92vh] overflow-y-auto overflow-x-hidden py-3 px-2 sm:px-3">
+        <div class="p5-modal-scroll relative max-w-xl w-full max-h-[92vh] overflow-y-auto overflow-x-hidden py-3 px-2 sm:px-3">
           <!-- Top-Right Starburst CLOSE Button -->
           <button
             id="closeSaveModal"
             title="Đóng"
-            class="p5-close-star-btn absolute -top-0.5 right-0 z-30 flex flex-col items-center focus:outline-none cursor-pointer"
+            class="p5-close-star-btn absolute -top-0.5 right-1 z-30 flex flex-col items-center focus:outline-none cursor-pointer"
           >
             <svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[3px_4px_0_#000]">
               <polygon points="40,3 50,26 75,24 56,41 66,66 42,53 20,69 26,44 5,29 30,27" fill="#09090b" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" />
@@ -259,10 +242,14 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
           </button>
 
           <div class="p5-yt-modal-stage p-4 sm:p-6 pt-5 sm:pt-6">
-            <!-- Ransom-Note Jagged Header -->
-            <div class="flex items-center gap-1.5 pr-11 mb-3 -rotate-1">
-              <span class="text-white text-lg sm:text-xl drop-shadow-[2px_2px_0_#e60012]">★</span>
-              <div class="p5-ransom-word">${p5RansomTitle('ĐỒNG BỘ YOUTUBE MUSIC (2 CHIỀU)')}</div>
+            <!-- Clean Single-Line Persona 5 Jagged Title Banner (matching reference UI) -->
+            <div class="pr-12 mb-4">
+              <div class="p5-title-banner">
+                <span class="text-[#e60012] text-base sm:text-lg drop-shadow-[1px_1px_0_#fff]">★</span>
+                <h2 class="p5-title-text text-base sm:text-xl">
+                  ĐỒNG BỘ YOUTUBE MUSIC <span class="p5-title-pill text-sm sm:text-base">(2 CHIỀU)</span>
+                </h2>
+              </div>
             </div>
 
             <!-- Main Skewed Tabs -->
