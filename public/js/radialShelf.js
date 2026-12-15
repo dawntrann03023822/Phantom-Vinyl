@@ -24,6 +24,11 @@ function coverProxy(url) {
 
 export function triggerMountAlbum(album, trackIndex = 0) {
   if (!album) return;
+  // Align viewport to top BEFORE mounting so the turntable & flying disc align 100% cleanly
+  if (window.scrollY > 0 || window.scrollX > 0) {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }
+
   // Unlock Web Audio + YouTube IFrame synchronously inside user gesture for iOS Safari / Android Chrome!
   unlockNeedleAudio();
   const isTouchMobile = window.innerWidth < 768 || 'ontouchstart' in window;
@@ -50,7 +55,7 @@ export function triggerMountAlbum(album, trackIndex = 0) {
     }, 1070);
   }
 
-  // 2. Roll crisp vinyl disc to the right & gently scale up to fit the turntable platter
+  // 2. Roll crisp vinyl disc right -> measure exact #vinyl2dDisc rect -> land dead-center on platter!
   if (layer && art && rollingDisc) {
     const coverSrc = coverProxy(album.coverUrl);
     art.style.background = album.accentGradient || 'linear-gradient(135deg, #e60012, #111)';
@@ -58,16 +63,48 @@ export function triggerMountAlbum(album, trackIndex = 0) {
       ? `<img src="${escapeHtml(coverSrc)}" alt="" class="w-full h-full object-cover" onerror="this.remove()" />`
       : '';
 
-    rollingDisc.classList.remove('rolling-disc-anim');
+    rollingDisc.classList.add('rolling-disc-anim');
+    rollingDisc.getAnimations?.().forEach((a) => a.cancel());
     layer.classList.remove('hidden');
-    requestAnimationFrame(() => {
-      rollingDisc.classList.add('rolling-disc-anim');
-    });
+
+    // Phase 1 (0 -> 525ms): roll out to the right while wipe covers screen
+    const phase1 = rollingDisc.animate(
+      [
+        { transform: 'translate3d(44px, -12px, 0) scale(0.98) rotate(0deg)' },
+        { transform: 'translate3d(172px, -16px, 0) scale(1.08) rotate(220deg)' },
+      ],
+      { duration: 525, easing: 'cubic-bezier(0.32, 0.04, 0.45, 0.94)', fill: 'forwards' }
+    );
+
+    // Phase 2 (525 -> 1050ms): playerView is now mounted; measure exact platter center & size!
+    setTimeout(() => {
+      if (window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      const targetEl = document.getElementById('vinyl2dDisc');
+      let dx = -46;
+      let dy = 14;
+      let targetScale = 1.26;
+      if (targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        if (rect.width > 40) {
+          dx = rect.left + rect.width / 2 - window.innerWidth / 2;
+          dy = rect.top + rect.height / 2 - window.innerHeight / 2;
+          targetScale = rect.width / 228;
+        }
+      }
+      phase1.cancel();
+      rollingDisc.animate(
+        [
+          { transform: 'translate3d(172px, -16px, 0) scale(1.08) rotate(220deg)' },
+          { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${targetScale.toFixed(3)}) rotate(540deg)` },
+        ],
+        { duration: 525, easing: 'cubic-bezier(0.22, 0.61, 0.22, 1)', fill: 'forwards' }
+      );
+    }, 525);
 
     setTimeout(() => {
       layer.classList.add('hidden');
-      rollingDisc.classList.remove('rolling-disc-anim');
-    }, 1050);
+      rollingDisc.getAnimations?.().forEach((a) => a.cancel());
+    }, 1060);
   }
 
   mountAndPlayAlbum(album, trackIndex, () => {

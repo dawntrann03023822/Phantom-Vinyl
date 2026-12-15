@@ -365,7 +365,6 @@ select option {
   background:
     conic-gradient(from 35deg, transparent 0deg 14deg, rgba(255, 255, 255, 0.25) 14.5deg 32deg, transparent 32.5deg 195deg, rgba(255, 255, 255, 0.18) 195.5deg 212deg, transparent 212.5deg),
     repeating-radial-gradient(circle, #060608 0px, #060608 2.5px, #1e1e24 4px, #09090c 5.5px);
-  animation: rollVinylToDeck 1.05s cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
 }
 
 /* Atlus / Persona Curved Kinetic Tracklist */
