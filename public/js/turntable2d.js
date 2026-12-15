@@ -361,8 +361,8 @@ function wireDeckInteractions(mountEl) {
 
     const updatePitchFromClientY = (clientY) => {
       const rect = svgEl.getBoundingClientRect();
-      // Fader center is y=495 in 768, travel is +/-72 in 768
-      const centerY = rect.top + (495 / 768) * rect.height;
+      // Fader center is y=496 in 768, travel is +/-72 in 768
+      const centerY = rect.top + (496 / 768) * rect.height;
       const travelPx = (PITCH_TRAVEL_PX / 768) * rect.height;
       const norm = clamp((centerY - clientY) / travelPx, -1, 1); // +1 top (1.25x), -1 bottom (0.75x)
       let rate = 1.0 + norm * (PITCH_MAX - 1.0);
@@ -507,21 +507,23 @@ export function renderTurntable2D(mountEl) {
 
         <!-- LAYER 3: 1:1 Coordinate-Aligned Interactive SVG (Tonearm + Star Volume Knob + Pitch Fader) -->
         <svg id="deck2dOverlaySvg" viewBox="0 0 1024 768" class="absolute inset-0 w-full h-full z-20 pointer-events-none">
-          <!-- 3A. Movable Right Vertical Pitch Fader (aligned 1:1 over artwork's right fader track) -->
-          <g id="pitch2dHit" transform="translate(825, 495) rotate(-4.5)" style="pointer-events: auto; cursor: ns-resize; touch-action: none;">
+          <!-- 3A. Movable Right Vertical Pitch Fader (aligned 1:1 inside artwork's right fader track) -->
+          <g id="pitch2dHit" transform="translate(826, 496) rotate(2.2)" style="pointer-events: auto; cursor: ns-resize; touch-action: none;">
             <title>Kéo lên/xuống để chỉnh tốc độ (0.75x - 1.25x, double-click = 1.0x)</title>
-            <!-- Red comic fader slot backing (cleanly replaces static baked cap) -->
-            <rect x="-20" y="-94" width="40" height="188" rx="2" fill="#dc1428" stroke="#050507" stroke-width="4" />
+            <!-- Invisible wider hit target for easy dragging -->
+            <rect x="-26" y="-94" width="52" height="188" fill="transparent" />
+            <!-- Narrow borderless red slot fill (hides baked cap without covering artwork's white frame/ticks) -->
+            <rect x="-12" y="-84" width="24" height="168" rx="2" fill="#dc1428" />
             <!-- Center dark groove -->
-            <rect x="-4" y="-82" width="8" height="164" rx="3" fill="#050507" />
+            <rect x="-3.5" y="-78" width="7" height="156" rx="3" fill="#050507" />
             <!-- 1.0x center detent ticks -->
-            <line x1="-16" y1="0" x2="-7" y2="0" stroke="#ffffff" stroke-width="2.5" />
-            <line x1="7" y1="0" x2="16" y2="0" stroke="#ffffff" stroke-width="2.5" />
+            <line x1="-11" y1="0" x2="-5" y2="0" stroke="#ffffff" stroke-width="2" />
+            <line x1="5" y1="0" x2="11" y2="0" stroke="#ffffff" stroke-width="2" />
             <!-- Movable Metallic Persona Slider Cap -->
             <g id="pitch2dCap" transform="translate(0, 0)">
-              <rect x="-20" y="-12" width="40" height="24" rx="3" fill="#d4d4d8" stroke="#050507" stroke-width="4" />
-              <rect x="-16" y="-8" width="32" height="6" fill="#ffffff" />
-              <line x1="-18" y1="0" x2="18" y2="0" stroke="#050507" stroke-width="3.5" />
+              <rect x="-17" y="-11" width="34" height="22" rx="3" fill="#d4d4d8" stroke="#050507" stroke-width="3.5" />
+              <rect x="-13" y="-7.5" width="26" height="5.5" fill="#ffffff" />
+              <line x1="-15" y1="0" x2="15" y2="0" stroke="#050507" stroke-width="3" />
             </g>
           </g>
 
