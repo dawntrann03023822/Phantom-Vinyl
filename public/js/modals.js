@@ -192,7 +192,33 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
   let activeTab = 'import'; // 'export' | 'import' (default to showing import or export cleanly)
   if (targetAlbum && playerState.viewMode === 'player') activeTab = 'export';
   let loadedPlaylists = [];
+  let exportTargetMode = 'new'; // 'new' | 'existing'
+  let selectedPlaylistId = '';
+  const allTracks = targetAlbum?.tracks || [];
+  const selectedTrackIds = new Set(allTracks.map((t) => t.videoId).filter(Boolean));
   let savedToken = localStorage.getItem(YT_TOKEN_STORAGE) || '';
+  let playlistsLoading = false;
+
+  async function fetchUserPlaylistsQuiet() {
+    if (!savedToken || playlistsLoading) return;
+    playlistsLoading = true;
+    try {
+      const res = await fetch('/api/yt-sync/playlists', {
+        headers: { Authorization: `Bearer ${savedToken}` },
+      });
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.playlists)) {
+        loadedPlaylists = data.playlists;
+        if (!selectedPlaylistId && loadedPlaylists.length > 0) {
+          selectedPlaylistId = loadedPlaylists[0].playlistId;
+        }
+      }
+    } catch {
+      // ignore
+    } finally {
+      playlistsLoading = false;
+    }
+  }
 
   function renderModal(feedbackHtml = '') {
     modalsRoot.innerHTML = `
@@ -264,17 +290,84 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
             activeTab === 'export'
               ? `
                 <div class="space-y-3">
-                  <div>
-                    <label class="block text-xs font-black uppercase text-zinc-400 mb-1">Tên Album / Playlist sẽ lưu</label>
-                    <input id="ytAlbumTitle" type="text" value="${escapeHtml(targetAlbum?.title || 'Phantom Vinyl Mix')}" class="w-full bg-black/80 px-3 py-2 text-xs text-white focus:outline-none" />
+                  <!-- Destination Mode: Create New vs Append to Existing Playlist -->
+                  <div class="grid grid-cols-2 gap-2">
+                    <button id="btnModeNewPl" type="button" class="py-1.5 px-2 text-[11px] font-black uppercase transition ${exportTargetMode === 'new' ? 'bg-white text-black' : 'bg-black/60 text-zinc-400 hover:text-white'}">
+                      + Tạo Album Mới
+                    </button>
+                    <button id="btnModeExistingPl" type="button" class="py-1.5 px-2 text-[11px] font-black uppercase transition ${exportTargetMode === 'existing' ? 'bg-white text-black' : 'bg-black/60 text-zinc-400 hover:text-white'}">
+                      📂 Thêm vào Album Cũ
+                    </button>
                   </div>
-                  <div class="text-xs text-zinc-300 font-mono">
-                    Gồm ${targetAlbum?.tracks?.length || 0} bài hát từ "${escapeHtml(targetAlbum?.title || '')}"
+
+                  ${
+                    exportTargetMode === 'new'
+                      ? `
+                        <div>
+                          <label class="block text-xs font-black uppercase text-zinc-400 mb-1">Tên Album / Playlist mới sẽ tạo</label>
+                          <input id="ytAlbumTitle" type="text" value="${escapeHtml(targetAlbum?.title || 'Phantom Vinyl Mix')}" class="w-full bg-black/80 px-3 py-2 text-xs text-white focus:outline-none" />
+                        </div>
+                      `
+                      : `
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between">
+                            <label class="block text-xs font-black uppercase text-zinc-400">Chọn Album / Playlist có sẵn trên YT Music</label>
+                            <button id="btnRefreshExportPls" type="button" class="text-[11px] font-bold text-[var(--accent)] hover:underline">
+                              🔄 Tải lại danh sách
+                            </button>
+                          </div>
+                          ${
+                            loadedPlaylists.length > 0
+                              ? `
+                                <select id="ytExistingPlaylistSelect" class="w-full bg-black/85 px-3 py-2 text-xs text-white focus:outline-none">
+                                  ${loadedPlaylists
+                                    .map(
+                                      (pl) =>
+                                        `<option value="${escapeHtml(pl.playlistId)}" ${pl.playlistId === selectedPlaylistId ? 'selected' : ''}>${escapeHtml(pl.title)} (${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)})</option>`
+                                    )
+                                    .join('')}
+                                </select>
+                              `
+                              : `
+                                <div class="bg-black/60 px-3 py-2 text-[11px] text-amber-400">
+                                  ${savedToken ? 'Chưa có danh sách — bấm "🔄 Tải lại danh sách" để lấy các playlist cũ của bạn.' : 'Hãy đăng nhập Gmail hoặc dán Access Token ở trên để tải các album có sẵn.'}
+                                </div>
+                              `
+                          }
+                        </div>
+                      `
+                  }
+
+                  <!-- Track Selection List (save all or just a few selected tracks) -->
+                  <div class="bg-black/55 p-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="font-black uppercase text-zinc-300">
+                        Chọn bài muốn lưu (${selectedTrackIds.size}/${allTracks.length} bài)
+                      </span>
+                      <button id="btnToggleAllExportTracks" type="button" class="font-bold text-[var(--accent)] hover:underline">
+                        ${selectedTrackIds.size === allTracks.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                      </button>
+                    </div>
+                    <div class="max-h-36 overflow-y-auto space-y-1 pr-1">
+                      ${allTracks
+                        .map(
+                          (t, idx) => `
+                            <label class="flex items-center gap-2 px-2 py-1 bg-white/5 hover:bg-white/10 cursor-pointer text-xs">
+                              <input type="checkbox" data-export-track="${escapeHtml(t.videoId)}" ${selectedTrackIds.has(t.videoId) ? 'checked' : ''} class="accent-[#e60012]" />
+                              <span class="font-mono text-[10px] text-zinc-500 w-4">${idx + 1}.</span>
+                              <span class="truncate flex-1 text-white">${escapeHtml(t.title)}</span>
+                              <span class="text-[10px] text-zinc-400 truncate max-w-[110px]">${escapeHtml(t.artist || '')}</span>
+                            </label>
+                          `
+                        )
+                        .join('')}
+                    </div>
                   </div>
+
                   <div id="ytSyncFeedback" class="text-xs font-mono text-zinc-300">${feedbackHtml}</div>
                   <div class="flex flex-wrap gap-2 pt-1">
                     <button id="btnSyncYT" class="flex-1 p5-cut-btn bg-[var(--accent)] text-white font-black text-xs py-2.5 hover:brightness-110 transition">
-                      ▶ ĐỒNG BỘ LÊN YOUTUBE MUSIC
+                      ${exportTargetMode === 'existing' ? '▶ THÊM VÀO ALBUM CŨ TRÊN YT MUSIC' : '▶ TẠO ALBUM MỚI TRÊN YT MUSIC'}
                     </button>
                     <button id="btnSaveLocalOnly" class="flex-1 bg-white/10 text-white font-black text-xs py-2.5 hover:bg-white hover:text-black transition">
                       💾 LƯU KỆ LOCAL
@@ -362,6 +455,53 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
     });
 
     if (activeTab === 'export') {
+      modalsRoot.querySelector('#btnModeNewPl')?.addEventListener('click', () => {
+        exportTargetMode = 'new';
+        renderModal();
+      });
+
+      modalsRoot.querySelector('#btnModeExistingPl')?.addEventListener('click', async () => {
+        exportTargetMode = 'existing';
+        if (savedToken && loadedPlaylists.length === 0) {
+          renderModal('<span class="text-zinc-300">Đang tải các album/playlist có sẵn trên YouTube Music...</span>');
+          await fetchUserPlaylistsQuiet();
+        }
+        renderModal();
+      });
+
+      modalsRoot.querySelector('#btnRefreshExportPls')?.addEventListener('click', async () => {
+        savedToken = tokenInput?.value.trim() || savedToken;
+        if (!savedToken) {
+          modalsRoot.querySelector('#ytSyncFeedback').innerHTML =
+            '<span class="text-amber-400">⚠ Vui lòng đăng nhập Gmail hoặc dán Token trước nhé.</span>';
+          return;
+        }
+        await fetchUserPlaylistsQuiet();
+        renderModal(`<span class="text-green-400">✓ Đã tải ${loadedPlaylists.length} playlist/album của bạn.</span>`);
+      });
+
+      modalsRoot.querySelector('#ytExistingPlaylistSelect')?.addEventListener('change', (e) => {
+        selectedPlaylistId = e.target.value;
+      });
+
+      modalsRoot.querySelectorAll('[data-export-track]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const vid = e.target.getAttribute('data-export-track');
+          if (e.target.checked) selectedTrackIds.add(vid);
+          else selectedTrackIds.delete(vid);
+          renderModal();
+        });
+      });
+
+      modalsRoot.querySelector('#btnToggleAllExportTracks')?.addEventListener('click', () => {
+        if (selectedTrackIds.size === allTracks.length) {
+          selectedTrackIds.clear();
+        } else {
+          allTracks.forEach((t) => t.videoId && selectedTrackIds.add(t.videoId));
+        }
+        renderModal();
+      });
+
       modalsRoot.querySelector('#btnSaveLocalOnly').onclick = () => {
         if (targetAlbum && !libraryState.savedIds.includes(targetAlbum.id)) {
           toggleSaveAlbum(targetAlbum.id);
@@ -371,12 +511,26 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
       };
 
       modalsRoot.querySelector('#btnSyncYT').onclick = async () => {
-        const title = modalsRoot.querySelector('#ytAlbumTitle').value.trim();
+        const title = modalsRoot.querySelector('#ytAlbumTitle')?.value.trim() || targetAlbum?.title || 'Phantom Vinyl Mix';
         const token = tokenInput.value.trim();
         savedToken = token;
         if (token) localStorage.setItem(YT_TOKEN_STORAGE, token);
         const feedback = modalsRoot.querySelector('#ytSyncFeedback');
-        feedback.textContent = 'Đang tạo playlist & thêm từng bài hát lên YouTube Music...';
+
+        const pickedIds = allTracks.map((t) => t.videoId).filter((id) => id && selectedTrackIds.has(id));
+        if (pickedIds.length === 0) {
+          feedback.innerHTML = '<span class="text-amber-400">⚠ Hãy tích chọn ít nhất 1 bài hát để lưu nhé!</span>';
+          return;
+        }
+        if (exportTargetMode === 'existing' && !selectedPlaylistId) {
+          feedback.innerHTML = '<span class="text-amber-400">⚠ Vui lòng chọn 1 album/playlist có sẵn để thêm bài vào.</span>';
+          return;
+        }
+
+        feedback.textContent =
+          exportTargetMode === 'existing'
+            ? `Đang thêm ${pickedIds.length} bài hát vào album cũ trên YouTube Music...`
+            : 'Đang tạo playlist mới & thêm từng bài hát lên YouTube Music...';
         try {
           const res = await fetch('/api/yt-sync/save-album', {
             method: 'POST',
@@ -385,7 +539,8 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
               accessToken: token,
               title,
               privacyStatus: 'private',
-              videoIds: (targetAlbum?.tracks || []).map((t) => t.videoId),
+              playlistId: exportTargetMode === 'existing' ? selectedPlaylistId : '',
+              videoIds: pickedIds,
             }),
           });
           const data = await res.json();
@@ -393,8 +548,13 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
             if (targetAlbum && !libraryState.savedIds.includes(targetAlbum.id)) {
               toggleSaveAlbum(targetAlbum.id);
             }
-            feedback.innerHTML = `<span class="text-green-400 font-bold">✓ Thành công (${data.addedCount}/${data.totalCount} bài)!</span> <a href="${escapeHtml(data.ytMusicUrl)}" target="_blank" class="underline text-[var(--accent)] ml-1">Mở trên YouTube Music ↗</a>`;
-            onDone?.(`Đã lưu album "${title}" lên YouTube Music!`);
+            const skipNote = data.skippedCount > 0 ? ` (bỏ qua ${data.skippedCount} bài đã có sẵn)` : '';
+            feedback.innerHTML = `<span class="text-green-400 font-bold">✓ Đã thêm ${data.addedCount}/${data.totalCount} bài${skipNote}!</span> <a href="${escapeHtml(data.ytMusicUrl)}" target="_blank" class="underline text-[var(--accent)] ml-1">Mở trên YouTube Music ↗</a>`;
+            onDone?.(
+              exportTargetMode === 'existing'
+                ? `Đã thêm ${data.addedCount} bài vào playlist trên YouTube Music!`
+                : `Đã lưu album "${title}" lên YouTube Music!`
+            );
           } else {
             feedback.innerHTML = `<span class="text-amber-400">⚠ ${escapeHtml(data.message || data.error || 'Chưa có OAuth token hợp lệ.')}</span>`;
           }

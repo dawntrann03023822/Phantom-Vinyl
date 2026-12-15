@@ -80,52 +80,89 @@ export async function exchangeCodeForToken(code, env = null, fallbackOrigin = 'h
 }
 
 /**
- * Create a playlist on the user's YouTube / YouTube Music account and insert tracks.
+ * Create a new playlist OR append tracks to an existing playlist on YouTube / YouTube Music.
  */
-export async function saveAlbumToYouTubeMusic({ accessToken, title, description, privacyStatus = 'private', videoIds = [] }) {
+export async function saveAlbumToYouTubeMusic({
+  accessToken,
+  title,
+  description,
+  privacyStatus = 'private',
+  videoIds = [],
+  playlistId: existingPlaylistId = '',
+}) {
   if (!accessToken) {
     const authUrl = buildAuthUrl();
     return {
       ok: false,
       requiresAuth: true,
       authUrl,
-      message: 'Cần Google OAuth Access Token (quyền youtube) để tạo album/playlist trên YouTube Music.',
+      message: 'Cần Google OAuth Access Token (quyền youtube) để lưu nhạc lên YouTube Music.',
     };
   }
 
-  const cleanIds = videoIds.filter((id) => typeof id === 'string' && id.trim().length > 0);
+  const cleanIds = [...new Set(videoIds.filter((id) => typeof id === 'string' && id.trim().length > 0))];
   if (cleanIds.length === 0) {
-    throw new Error('Album không có videoId hợp lệ để lưu lên YouTube Music.');
+    throw new Error('Không có bài hát hợp lệ nào được chọn để lưu lên YouTube Music.');
   }
 
-  // 1. Create Playlist
-  const createRes = await fetch(`${YT_DATA_API}/playlists?part=snippet,status`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      snippet: {
-        title: title || 'Phantom Vinyl Album',
-        description: description || 'Created with PHANTOM VINYL 3D Deck',
-      },
-      status: {
-        privacyStatus,
-      },
-    }),
-  });
+  let playlistId = String(existingPlaylistId || '').trim();
+  const isExisting = Boolean(playlistId);
+  const existingVideoIds = new Set();
 
-  const playlistData = await createRes.json();
-  if (!createRes.ok) {
-    throw new Error(playlistData.error?.message || `YouTube API error ${createRes.status}`);
+  if (isExisting) {
+    // Fetch current items in the target playlist to avoid adding duplicates
+    try {
+      const curRes = await fetch(
+        `${YT_DATA_API}/playlistItems?part=contentDetails&playlistId=${encodeURIComponent(playlistId)}&maxResults=50`,
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          signal: AbortSignal.timeout(8000),
+        }
+      );
+      if (curRes.ok) {
+        const curData = await curRes.json();
+        for (const it of curData.items || []) {
+          if (it.contentDetails?.videoId) existingVideoIds.add(it.contentDetails.videoId);
+        }
+      }
+    } catch {
+      // proceed even if duplicate check fails
+    }
+  } else {
+    // 1. Create a brand new Playlist
+    const createRes = await fetch(`${YT_DATA_API}/playlists?part=snippet,status`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        snippet: {
+          title: title || 'Phantom Vinyl Album',
+          description: description || 'Created with PHANTOM VINYL 3D Deck',
+        },
+        status: {
+          privacyStatus,
+        },
+      }),
+    });
+
+    const playlistData = await createRes.json();
+    if (!createRes.ok) {
+      throw new Error(playlistData.error?.message || `YouTube API error ${createRes.status}`);
+    }
+    playlistId = playlistData.id;
   }
 
-  const playlistId = playlistData.id;
   let addedCount = 0;
+  let skippedCount = 0;
 
   // 2. Insert tracks sequentially to preserve vinyl tracklist order
   for (const videoId of cleanIds) {
+    if (isExisting && existingVideoIds.has(videoId)) {
+      skippedCount++;
+      continue;
+    }
     const itemRes = await fetch(`${YT_DATA_API}/playlistItems?part=snippet`, {
       method: 'POST',
       headers: {
@@ -148,7 +185,9 @@ export async function saveAlbumToYouTubeMusic({ accessToken, title, description,
   return {
     ok: true,
     playlistId,
+    isExisting,
     addedCount,
+    skippedCount,
     totalCount: cleanIds.length,
     ytMusicUrl: `https://music.youtube.com/playlist?list=${playlistId}`,
   };
