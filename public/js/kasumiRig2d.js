@@ -78,15 +78,16 @@ export function createKasumiRig2D(containerEl) {
               <text x="262" y="106" font-size="30" font-weight="900" fill="#ff2a3c">♫</text>
             </g>
 
-            <!-- 5. VIBING / IN THE ZONE: Confident Half-Lids, Smirk & Persona Headphones -->
+            <!-- 5. VIBING / IN THE ZONE: Persona Headphones (separate from blink!) + Confident Half-Lids & Smirk -->
+            <g id="plushVibingHeadphones" opacity="0">
+              <path d="M 44 196 C 34 48, 286 48, 276 196" fill="none" stroke="#09090b" stroke-width="14" stroke-linecap="round" />
+              <path d="M 44 196 C 34 48, 286 48, 276 196" fill="none" stroke="#dc1428" stroke-width="7" stroke-linecap="round" />
+              <rect x="30" y="176" width="22" height="48" rx="9" fill="#18181b" stroke="#09090b" stroke-width="4" />
+              <rect x="34" y="184" width="8" height="32" rx="4" fill="#dc1428" />
+              <rect x="268" y="176" width="22" height="48" rx="9" fill="#18181b" stroke="#09090b" stroke-width="4" />
+              <rect x="278" y="184" width="8" height="32" rx="4" fill="#dc1428" />
+            </g>
             <g id="plushVibingFace" opacity="0">
-              <!-- Stylish Persona Red/Black Headphones -->
-              <path d="M 48 195 C 48 92, 272 92, 272 195" fill="none" stroke="#09090b" stroke-width="14" stroke-linecap="round" />
-              <path d="M 48 195 C 48 92, 272 92, 272 195" fill="none" stroke="#dc1428" stroke-width="7" stroke-linecap="round" />
-              <rect x="34" y="176" width="22" height="48" rx="9" fill="#18181b" stroke="#09090b" stroke-width="4" />
-              <rect x="38" y="184" width="8" height="32" rx="4" fill="#dc1428" />
-              <rect x="264" y="176" width="22" height="48" rx="9" fill="#18181b" stroke="#09090b" stroke-width="4" />
-              <rect x="274" y="184" width="8" height="32" rx="4" fill="#dc1428" />
               <!-- Confident half-lids -->
               <path d="M 88 182 Q 114 188 138 184 L 138 172 L 88 172 Z" fill="#f7e8dd" />
               <path d="M 88 185 Q 114 190 138 186" fill="none" stroke="#241515" stroke-width="5" stroke-linecap="round" />
@@ -188,6 +189,7 @@ export function createKasumiRig2D(containerEl) {
   const elHypedFace = stage.querySelector('#plushHypedFace');
   const elDeepFace = stage.querySelector('#plushDeepFace');
   const elChillNotes = stage.querySelector('#plushChillNotes');
+  const elVibingHeadphones = stage.querySelector('#plushVibingHeadphones');
   const elVibingFace = stage.querySelector('#plushVibingFace');
   const elSleepyFace = stage.querySelector('#plushSleepyFace');
   const elSleepyZzz = stage.querySelector('#plushSleepyZzz');
@@ -336,6 +338,7 @@ export function createKasumiRig2D(containerEl) {
     elEyelids.setAttribute('opacity', eyesClosed ? '1' : '0');
     elHypedFace.setAttribute('opacity', !eyesClosed && isHyped ? '1' : '0');
     elDeepFace.setAttribute('opacity', !eyesClosed && isDeep ? '1' : '0');
+    elVibingHeadphones.setAttribute('opacity', isVibing ? '1' : '0');
     elVibingFace.setAttribute('opacity', !eyesClosed && isVibing ? '1' : '0');
     elSleepyFace.setAttribute('opacity', isSleepy ? '1' : '0');
     elSleepyZzz.setAttribute('opacity', isSleepy ? (0.55 + 0.4 * Math.sin(t * 2.2)).toFixed(2) : '0');
