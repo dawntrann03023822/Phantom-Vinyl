@@ -450,8 +450,8 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                           ${selectedTrackIds.size === allTracks.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
                         </button>
                       </div>
-                      <div class="flex items-start gap-2">
-                        <div class="p5-modal-scroll flex-1 max-h-40 overflow-y-auto space-y-1.5 py-1 pr-1">
+                      <div class="flex items-stretch gap-2">
+                        <div id="ytExportTrackScroll" class="p5-modal-scroll flex-1 max-h-44 overflow-y-auto space-y-1.5 py-1 pr-1">
                           ${allTracks
                             .map((t, idx) => {
                               const checked = selectedTrackIds.has(t.videoId);
@@ -473,13 +473,23 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                             })
                             .join('')}
                         </div>
-                        <!-- Persona Star-Topped Jagged Tracklist Accent -->
-                        <svg viewBox="0 0 28 140" class="w-6 h-36 shrink-0 pointer-events-none hidden sm:block drop-shadow-[2px_2px_0_#000]">
-                          <polygon points="14,2 17,10 25,11 19,16 21,24 14,19 7,24 9,16 3,11 11,10" fill="#09090b" stroke="#ffffff" stroke-width="2" />
-                          <polyline points="14,24 17,52 11,88 14,116" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                          <polyline points="14,24 17,52 11,88 14,116" fill="none" stroke="#09090b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                          <polygon points="14,116 17,123 24,124 18,129 20,136 14,132 8,136 10,129 4,124 11,123" fill="#09090b" stroke="#ffffff" stroke-width="2" />
-                        </svg>
+                        <!-- Real Interactive Slanted Persona 5 Star-Capped Scrollbar -->
+                        <div
+                          data-p5-scrollbar-for="ytExportTrackScroll"
+                          class="w-7 shrink-0 flex flex-col items-center justify-between py-0.5 select-none"
+                          style="transform: skewX(-6deg);"
+                        >
+                          <button type="button" data-p5-sb-up title="Cuộn lên" class="cursor-pointer hover:scale-115 active:scale-95 transition">
+                            <svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
+                          </button>
+                          <div data-p5-sb-track class="relative flex-1 w-3 my-1 cursor-pointer flex justify-center" style="touch-action: none;">
+                            <div class="w-[5px] h-full bg-[#09090b] border border-white rounded-full shadow-[2px_2px_0_#000]"></div>
+                            <div data-p5-sb-thumb class="absolute left-1/2 -translate-x-1/2 top-0 w-3 min-h-[26px] bg-[#e60012] border-2 border-white rounded-xs shadow-[2px_2px_0_#000] cursor-grab active:cursor-grabbing"></div>
+                          </div>
+                          <button type="button" data-p5-sb-down title="Cuộn xuống" class="cursor-pointer hover:scale-115 active:scale-95 transition">
+                            <svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -507,30 +517,54 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
                     <div id="ytSyncFeedbackWrap" class="${feedbackHtml ? '' : 'hidden'} p5-hazard-ribbon">
                       <div id="ytSyncFeedback" class="p5-hazard-ribbon-inner text-xs font-black text-center">${feedbackHtml}</div>
                     </div>
-                    <div id="ytImportList" class="p5-modal-scroll space-y-2 max-h-64 overflow-y-auto pr-1">
-                      ${
-                        loadedPlaylists.length === 0
-                          ? '<div class="p5-white-strip px-3 py-2.5 text-xs font-bold text-black">Bấm nút đỏ ở trên để tải toàn bộ album/playlist bạn đã lưu trên YouTube Music.</div>'
-                          : loadedPlaylists
-                              .map(
-                                (pl, i) => `
-                                  <div class="p5-track-row-white flex items-center justify-between gap-3 p-2">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                      <div class="w-11 h-11 shrink-0 bg-zinc-900 overflow-hidden flex items-center justify-center font-black text-[10px] text-white">
-                                        ${pl.coverUrl ? `<img src="/api/img-proxy?url=${encodeURIComponent(pl.coverUrl)}" class="w-full h-full object-cover" onerror="this.remove()" />` : 'YT'}
+                    <div class="flex items-stretch gap-2">
+                      <div id="ytImportList" class="p5-modal-scroll flex-1 space-y-2 max-h-64 overflow-y-auto pr-1">
+                        ${
+                          loadedPlaylists.length === 0
+                            ? '<div class="p5-white-strip px-3 py-2.5 text-xs font-bold text-black">Bấm nút đỏ ở trên để tải toàn bộ album/playlist bạn đã lưu trên YouTube Music.</div>'
+                            : loadedPlaylists
+                                .map(
+                                  (pl, i) => `
+                                    <div class="p5-track-row-white flex items-center justify-between gap-3 p-2">
+                                      <div class="flex items-center gap-2.5 min-w-0">
+                                        <div class="w-11 h-11 shrink-0 bg-zinc-900 overflow-hidden flex items-center justify-center font-black text-[10px] text-white">
+                                          ${pl.coverUrl ? `<img src="/api/img-proxy?url=${encodeURIComponent(pl.coverUrl)}" class="w-full h-full object-cover" onerror="this.remove()" />` : 'YT'}
+                                        </div>
+                                        <div class="min-w-0">
+                                          <div class="text-xs font-black text-black truncate">${escapeHtml(pl.title)}</div>
+                                          <div class="text-[11px] text-zinc-600 font-bold">${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)}</div>
+                                        </div>
                                       </div>
-                                      <div class="min-w-0">
-                                        <div class="text-xs font-black text-black truncate">${escapeHtml(pl.title)}</div>
-                                        <div class="text-[11px] text-zinc-600 font-bold">${pl.itemCount} bài · ${escapeHtml(pl.privacyStatus)}</div>
-                                      </div>
+                                      <button data-import-pl="${i}" class="shrink-0 p5-cut-btn bg-[#09090b] text-white font-black text-[11px] px-3 py-1.5 hover:bg-[#e60012] transition shadow-[2px_2px_0_#000]">
+                                        💿 ĐƯA LÊN KỆ
+                                      </button>
                                     </div>
-                                    <button data-import-pl="${i}" class="shrink-0 p5-cut-btn bg-[#09090b] text-white font-black text-[11px] px-3 py-1.5 hover:bg-[#e60012] transition shadow-[2px_2px_0_#000]">
-                                      💿 ĐƯA LÊN KỆ
-                                    </button>
-                                  </div>
-                                `
-                              )
-                              .join('')
+                                  `
+                                )
+                                .join('')
+                        }
+                      </div>
+                      ${
+                        loadedPlaylists.length > 0
+                          ? `
+                            <div
+                              data-p5-scrollbar-for="ytImportList"
+                              class="w-7 shrink-0 flex flex-col items-center justify-between py-0.5 select-none"
+                              style="transform: skewX(-6deg);"
+                            >
+                              <button type="button" data-p5-sb-up title="Cuộn lên" class="cursor-pointer hover:scale-115 active:scale-95 transition">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
+                              </button>
+                              <div data-p5-sb-track class="relative flex-1 w-3 my-1 cursor-pointer flex justify-center" style="touch-action: none;">
+                                <div class="w-[5px] h-full bg-[#09090b] border border-white rounded-full shadow-[2px_2px_0_#000]"></div>
+                                <div data-p5-sb-thumb class="absolute left-1/2 -translate-x-1/2 top-0 w-3 min-h-[26px] bg-[#e60012] border-2 border-white rounded-xs shadow-[2px_2px_0_#000] cursor-grab active:cursor-grabbing"></div>
+                              </div>
+                              <button type="button" data-p5-sb-down title="Cuộn xuống" class="cursor-pointer hover:scale-115 active:scale-95 transition">
+                                <svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow-[2px_2px_0_#000]"><polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="#09090b" stroke="#ffffff" stroke-width="2" /></svg>
+                              </button>
+                            </div>
+                          `
+                          : ''
                       }
                     </div>
                   </div>
@@ -557,6 +591,71 @@ export async function openSaveYouTubeModal(modalsRoot, onDone) {
       if (box) box.innerHTML = html;
       if (wrap) wrap.classList.toggle('hidden', !html);
     }
+
+    // Wire real interactive star-capped Persona 5 scrollbars
+    modalsRoot.querySelectorAll('[data-p5-scrollbar-for]').forEach((sb) => {
+      const listId = sb.getAttribute('data-p5-scrollbar-for');
+      const listEl = modalsRoot.querySelector(`#${listId}`);
+      const trackEl = sb.querySelector('[data-p5-sb-track]');
+      const thumbEl = sb.querySelector('[data-p5-sb-thumb]');
+      const upBtn = sb.querySelector('[data-p5-sb-up]');
+      const downBtn = sb.querySelector('[data-p5-sb-down]');
+      if (!listEl || !trackEl || !thumbEl) return;
+
+      const syncThumb = () => {
+        const maxScroll = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+        const trackH = trackEl.clientHeight || 100;
+        if (maxScroll <= 1) {
+          thumbEl.style.height = `${trackH}px`;
+          thumbEl.style.top = '0px';
+          return;
+        }
+        const ratio = listEl.clientHeight / listEl.scrollHeight;
+        const thumbH = Math.max(26, Math.round(trackH * ratio));
+        const maxTop = Math.max(1, trackH - thumbH);
+        const top = (listEl.scrollTop / maxScroll) * maxTop;
+        thumbEl.style.height = `${thumbH}px`;
+        thumbEl.style.top = `${top.toFixed(1)}px`;
+      };
+
+      listEl.addEventListener('scroll', syncThumb, { passive: true });
+      requestAnimationFrame(syncThumb);
+
+      const scrollToClientY = (clientY) => {
+        const rect = trackEl.getBoundingClientRect();
+        const thumbH = thumbEl.offsetHeight || 28;
+        const usable = Math.max(1, rect.height - thumbH);
+        const frac = Math.max(0, Math.min(1, (clientY - rect.top - thumbH / 2) / usable));
+        const maxScroll = Math.max(0, listEl.scrollHeight - listEl.clientHeight);
+        listEl.scrollTop = frac * maxScroll;
+      };
+
+      let draggingSb = false;
+      trackEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        draggingSb = true;
+        trackEl.setPointerCapture(e.pointerId);
+        scrollToClientY(e.clientY);
+      });
+      trackEl.addEventListener('pointermove', (e) => {
+        if (!draggingSb) return;
+        scrollToClientY(e.clientY);
+      });
+      const endSb = (e) => {
+        if (!draggingSb) return;
+        draggingSb = false;
+        try {
+          trackEl.releasePointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+      };
+      trackEl.addEventListener('pointerup', endSb);
+      trackEl.addEventListener('pointercancel', endSb);
+
+      upBtn?.addEventListener('click', () => listEl.scrollBy({ top: -72, behavior: 'smooth' }));
+      downBtn?.addEventListener('click', () => listEl.scrollBy({ top: 72, behavior: 'smooth' }));
+    });
 
     const tokenInput = modalsRoot.querySelector('#ytAccessToken');
     modalsRoot.querySelector('#btnSaveToken')?.addEventListener('click', async () => {
