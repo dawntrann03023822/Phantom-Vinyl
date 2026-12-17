@@ -389,7 +389,13 @@ export async function getRelatedTracks(videoId) {
 
 function parseLrc(lrcText = '') {
   const lines = [];
+  let globalOffsetMs = 0;
   for (const rawLine of lrcText.split(/\r?\n/)) {
+    const offsetMatch = rawLine.match(/^\[offset:\s*([+-]?\d+)\s*\]/i);
+    if (offsetMatch) {
+      globalOffsetMs = Number(offsetMatch[1]) || 0;
+      continue;
+    }
     const matches = [...rawLine.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
     if (matches.length === 0) continue;
     const text = rawLine.replace(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g, '').trim();
@@ -398,7 +404,8 @@ function parseLrc(lrcText = '') {
       const min = Number(m[1]);
       const sec = Number(m[2]);
       const frac = m[3] ? Number(m[3].padEnd(3, '0')) : 0;
-      lines.push({ text, startMs: min * 60000 + sec * 1000 + frac });
+      const startMs = Math.max(0, min * 60000 + sec * 1000 + frac + globalOffsetMs);
+      lines.push({ text, startMs });
     }
   }
   lines.sort((a, b) => a.startMs - b.startMs);
@@ -451,6 +458,7 @@ async function fetchLrcLibSynced(title, artist, durationSec = 0) {
         ok: true,
         lyrics: best.plainLyrics || timed.map((l) => l.text).join('\n'),
         source: 'Synced Lyrics · LRCLIB',
+        durationSec: best.duration || 0,
         timed,
       };
     }

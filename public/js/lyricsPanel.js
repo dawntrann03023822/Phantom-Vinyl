@@ -10,9 +10,43 @@ function escapeHtml(str = '') {
 }
 
 const lyricsCache = new Map();
+const LYRIC_OFFSET_KEY = 'phantom_lyrics_offset_v1';
 let activeFetchId = '';
 let lastRenderedVid = '';
 let lastActiveTimedIdx = -1;
+
+function loadOffsetMap() {
+  try {
+    return JSON.parse(localStorage.getItem(LYRIC_OFFSET_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function getTrackDelayMs(vid) {
+  if (!vid) return 0;
+  return Number(loadOffsetMap()[vid] || 0);
+}
+
+function setTrackDelayMs(vid, ms) {
+  if (!vid) return;
+  const map = loadOffsetMap();
+  if (ms === 0) delete map[vid];
+  else map[vid] = ms;
+  try {
+    localStorage.setItem(LYRIC_OFFSET_KEY, JSON.stringify(map));
+  } catch {
+    // ignore
+  }
+}
+
+function parseDurationStr(str = '') {
+  const parts = String(str || '').trim().split(':').map(Number);
+  if (parts.some((n) => Number.isNaN(n))) return 0;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 0;
+}
 
 export async function fetchLyricsForTrack(track, onUpdate) {
   const vid = track?.videoId;
@@ -24,7 +58,7 @@ export async function fetchLyricsForTrack(track, onUpdate) {
     const params = new URLSearchParams();
     const title = track?.title || '';
     const artist = track?.artist || playerState.activeAlbum?.artist || '';
-    const duration = Math.round(playerState.duration || track?.durationSec || 0);
+    const duration = Math.round(playerState.duration || track?.durationSec || parseDurationStr(track?.duration) || 0);
     if (title) params.set('title', title);
     if (artist) params.set('artist', artist);
     if (duration > 0) params.set('duration', String(duration));
@@ -138,9 +172,27 @@ export function renderLyricsInto(containers) {
           ${bodyHtml}
         </div>
 
-        <div class="pt-2 border-t border-white/10 text-[10px] font-mono text-zinc-500 flex items-center justify-between shrink-0">
-          <span>${escapeHtml(entry?.source || 'Lyrics')}</span>
-          <span class="text-[var(--accent)] font-bold">${entry?.timed?.length ? 'SYNCED LYRICS • BẤM ĐỂ TUA' : 'LYRICS'}</span>
+        <div class="pt-2 border-t border-white/10 text-[10px] font-mono text-zinc-500 space-y-1.5 shrink-0">
+          <div class="flex items-center justify-between">
+            <span>${escapeHtml(entry?.source || 'Lyrics')}</span>
+            <span class="text-[var(--accent)] font-bold">${entry?.timed?.length ? 'SYNCED LYRICS • BẤM ĐỂ TUA' : 'LYRICS'}</span>
+          </div>
+          ${
+            entry?.timed?.length
+              ? `
+                <div class="flex items-center justify-between gap-1 bg-black/50 px-2 py-1 rounded-xs">
+                  <span class="text-zinc-400">Khớp nhịp: <b class="text-white" data-offset-label>${(getTrackDelayMs(vid) / 1000).toFixed(1)}s</b></span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-lyric-shift="-2000" class="px-1.5 py-0.5 bg-white/10 hover:bg-[var(--accent)] text-white font-bold cursor-pointer">-2s</button>
+                    <button type="button" data-lyric-shift="-500" class="px-1.5 py-0.5 bg-white/10 hover:bg-[var(--accent)] text-white font-bold cursor-pointer">-0.5s</button>
+                    <button type="button" data-lyric-shift="0" class="px-1.5 py-0.5 bg-white/10 hover:bg-white hover:text-black text-zinc-300 font-bold cursor-pointer">0s</button>
+                    <button type="button" data-lyric-shift="500" class="px-1.5 py-0.5 bg-white/10 hover:bg-[var(--accent)] text-white font-bold cursor-pointer">+0.5s</button>
+                    <button type="button" data-lyric-shift="2000" class="px-1.5 py-0.5 bg-white/10 hover:bg-[var(--accent)] text-white font-bold cursor-pointer">+2s</button>
+                  </div>
+                </div>
+              `
+              : ''
+          }
         </div>
       </div>
     `;
@@ -151,8 +203,21 @@ export function renderLyricsInto(containers) {
         btn.addEventListener('click', () => {
           const startMs = Number(btn.getAttribute('data-start-ms'));
           if (Number.isFinite(startMs)) {
-            seekAudio(startMs / 1000);
+            seekAudio((startMs + getTrackDelayMs(vid)) / 1000);
           }
+        });
+      });
+      el.querySelectorAll('[data-lyric-shift]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.getAttribute('data-lyric-shift'));
+          const next = delta === 0 ? 0 : getTrackDelayMs(vid) + delta;
+          setTrackDelayMs(vid, next);
+          lastActiveTimedIdx = -1;
+          targets.forEach((tEl) => {
+            const lbl = tEl.querySelector('[data-offset-label]');
+            if (lbl) lbl.textContent = `${next > 0 ? '+' : ''}${(next / 1000).toFixed(1)}s`;
+          });
+          renderLyricsInto(targets);
         });
       });
     });
@@ -160,7 +225,7 @@ export function renderLyricsInto(containers) {
 
   // Highlight active synced line if timed lyrics exist
   if (entry?.timed?.length) {
-    const ms = (playerState.currentTime || 0) * 1000;
+    const ms = (playerState.currentTime || 0) * 1000 - getTrackDelayMs(vid);
     let activeIdx = -1;
     for (let i = 0; i < entry.timed.length; i++) {
       if (ms >= entry.timed[i].startMs) activeIdx = i;
